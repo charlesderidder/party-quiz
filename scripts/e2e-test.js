@@ -257,33 +257,8 @@ async function run() {
   check('Quiz verwijderen (DELETE)', del.status === 200);
 
   // ---- 13. Import tests ----
-  const csv =
-    'vraag,optie_1,optie_2,optie_3,optie_4,juist_antwoord,tijdslimiet,punten\n' +
-    'Wat is de Homey-kleur?,Blauw,Groen,Rood,Geel,1,20,1000\n' +
-    'Hoe heet de hub?,Homey Pro,Homey Mini,Homey Max,Homey Air,1,15,1000\n';
-
-  let form = new FormData();
-  form.append('file', new Blob([csv], { type: 'text/csv' }), 'test-quiz.csv');
-  form.append('title', 'CSV Import Test');
-  const csvImport = await api('/api/import', { method: 'POST', body: form });
-  check(
-    'CSV import werkt',
-    csvImport.status === 200 && csvImport.data.quiz.questions.length === 2,
-    csvImport.data.quiz ? `${csvImport.data.quiz.questions.length} vragen` : JSON.stringify(csvImport.data)
-  );
-
-  const sampleXlsx = await fetch(BASE + '/api/samples/xlsx', { headers: { Cookie: adminCookie } }).then(r => r.arrayBuffer());
-  form = new FormData();
-  form.append('file', new Blob([sampleXlsx]), 'voorbeeld.xlsx');
-  const xlsxImport = await api('/api/import', { method: 'POST', body: form });
-  check(
-    'XLSX import werkt',
-    xlsxImport.status === 200 && xlsxImport.data.quiz.questions.length > 0,
-    xlsxImport.data.quiz ? `${xlsxImport.data.quiz.questions.length} vragen` : JSON.stringify(xlsxImport.data)
-  );
-
   const sampleJson = await fetch(BASE + '/api/samples/json', { headers: { Cookie: adminCookie } }).then(r => r.text());
-  form = new FormData();
+  let form = new FormData();
   form.append('file', new Blob([sampleJson], { type: 'application/json' }), 'voorbeeld.json');
   const jsonImport = await api('/api/import', { method: 'POST', body: form });
   check(
@@ -293,7 +268,7 @@ async function run() {
   );
 
   // cleanup imported
-  for (const id of [csvImport.data.quiz.id, xlsxImport.data.quiz.id, jsonImport.data.quiz.id]) {
+  for (const id of [jsonImport.data.quiz.id]) {
     await api(`/api/quizzes/${id}`, { method: 'DELETE' });
   }
 

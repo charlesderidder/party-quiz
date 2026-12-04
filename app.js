@@ -95,10 +95,9 @@ class PartyQuizApp extends Homey.App {
       }
     });
 
-    // Select the configured quiz into the lobby, or the first available quiz.
+    // Select the configured quiz into the lobby, or the English sample quiz.
     if (this.quizzes.length > 0) {
-      const defaultQuiz = this.quizzes.find(q => q.id === this.serverConfig.defaultQuizId);
-      this.quizEngine.selectQuizForLobby(defaultQuiz || this.quizzes[0]);
+      this.quizEngine.selectQuizForLobby(this._getInitialQuiz());
     }
 
     // 4. Register all Homey SDK v3 Flow Cards (ALS, EN, DAN)
@@ -135,8 +134,15 @@ class PartyQuizApp extends Homey.App {
         const raw = fs.readFileSync(this.quizzesFilePath, 'utf8');
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          this.homey.settings.set('quizzes', parsed);
-          return parsed;
+          const quizzes = this._removeDutchSampleQuizzes(parsed);
+          if (quizzes.length > 0) {
+            if (quizzes.length !== parsed.length) {
+              this._saveQuizzes(quizzes);
+            } else {
+              this.homey.settings.set('quizzes', quizzes);
+            }
+            return quizzes;
+          }
         }
       }
     } catch (err) {
@@ -145,7 +151,13 @@ class PartyQuizApp extends Homey.App {
 
     const fromSettings = this.homey.settings.get('quizzes');
     if (Array.isArray(fromSettings) && fromSettings.length > 0) {
-      return fromSettings;
+      const quizzes = this._removeDutchSampleQuizzes(fromSettings);
+      if (quizzes.length > 0) {
+        if (quizzes.length !== fromSettings.length) {
+          this._saveQuizzes(quizzes);
+        }
+        return quizzes;
+      }
     }
 
     // Fallback bundled starter quiz
@@ -156,6 +168,15 @@ class PartyQuizApp extends Homey.App {
       return defaults;
     }
     return [];
+  }
+
+  _removeDutchSampleQuizzes(quizzes) {
+    const removedIds = new Set(['quiz_homey_smarthome', 'quiz_nl_pubquiz']);
+    const filtered = quizzes.filter(quiz => !removedIds.has(quiz.id));
+    if (filtered.length !== quizzes.length) {
+      this.log('[Storage] Nederlandse voorbeeldquizzen verwijderd; Engelse en eigen quizzen behouden.');
+    }
+    return filtered;
   }
 
   _saveQuizzes(quizzesArray, { requireFile = false } = {}) {
@@ -202,16 +223,92 @@ class PartyQuizApp extends Homey.App {
   }
 
   _loadServerConfig() {
-    const saved = this.homey.settings.get('serverConfig') || {};
+    const settingsConfig = this.homey.settings.get('serverConfig');
+    let fileConfig = {};
+    const configPath = path.join(this.userdataDir, 'server-config.json');
+    try {
+      const parsed = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('Serverconfiguratie moet een JSON-object zijn.');
+      }
+      fileConfig = parsed;
+    } catch (err) {
+      if (err.code !== 'ENOENT') {
+        this.log('[Storage] Serverconfiguratiebestand lezen mislukt:', err.message);
+        throw err;
+      }
+    }
+
+    const saved = {
+      ...(settingsConfig && typeof settingsConfig === 'object' && !Array.isArray(settingsConfig)
+        ? settingsConfig
+        : {}),
+      ...fileConfig
+    };
+    const legacyVapidSubject = this.homey.settings.get('vapidSubject');
+    const isValidVapidSubject = value =>
+      typeof value === 'string' && (value.startsWith('mailto:') || value.startsWith('https:'));
+    const vapidSubject = isValidVapidSubject(fileConfig.vapidSubject)
+      ? fileConfig.vapidSubject
+      : isValidVapidSubject(legacyVapidSubject)
+        ? legacyVapidSubject
+        : isValidVapidSubject(saved.vapidSubject) ? saved.vapidSubject : 'mailto:partyquiz@homey.local';
     const config = {
-      publicBaseUrl: saved.publicBaseUrl || '',
+      publicBaseUrl: typeof saved.publicBaseUrl === 'string' ? saved.publicBaseUrl : '',
       serverPort: Number(process.env.PORT || saved.serverPort || 3456),
       soundEnabled: saved.soundEnabled !== undefined ? Boolean(saved.soundEnabled) : true,
-      vapidSubject: saved.vapidSubject || 'mailto:partyquiz@homey.local',
-      defaultQuizId: saved.defaultQuizId || ''
+      vapidSubject,
+      defaultQuizId: typeof saved.defaultQuizId === 'string' ? saved.defaultQuizId : ''
     };
+    this._persistServerConfig(config);
     this.homey.settings.set('serverConfig', config);
+    this.homey.settings.set('vapidSubject', config.vapidSubject);
     return config;
+  }
+
+  _persistServerConfig(config) {
+    const configPath = path.join(this.userdataDir, 'server-config.json');
+    const tempPath = `${configPath}.${crypto.randomUUID()}.tmp`;
+    let tempCreated = false;
+    try {
+      const fd = fs.openSync(tempPath, 'wx', 0o600);
+      tempCreated = true;
+      try {
+        fs.writeFileSync(fd, JSON.stringify(config, null, 2), 'utf8');
+      } finally {
+        fs.closeSync(fd);
+      }
+      fs.renameSync(tempPath, configPath);
+    } catch (err) {
+      if (tempCreated) {
+        try {
+          fs.unlinkSync(tempPath);
+        } catch (cleanupErr) {
+          this.log('[Storage] Tijdelijk serverconfiguratiebestand opruimen mislukt:', cleanupErr.message);
+        }
+      }
+      throw err;
+    }
+  }
+
+  _getAppLanguage() {
+    try {
+      const getLanguage = this.homey && this.homey.i18n && this.homey.i18n.getLanguage;
+      const language = typeof getLanguage === 'function' ? getLanguage.call(this.homey.i18n) : 'en';
+      return typeof language === 'string' && language.toLowerCase().startsWith('nl') ? 'nl' : 'en';
+    } catch (err) {
+      this.log('[i18n] Could not detect Homey language; defaulting to English:', err.message);
+      return 'en';
+    }
+  }
+
+  _getInitialQuiz() {
+    const configuredQuiz = this.quizzes.find(q => q.id === this.serverConfig.defaultQuizId);
+    if (configuredQuiz) return configuredQuiz;
+
+    return this.quizzes.find(q => q.language === 'en') ||
+      this.quizzes.find(q => q.id.endsWith('_en')) ||
+      this.quizzes[0];
   }
 
   _saveServerConfig(newPartial) {
@@ -224,14 +321,14 @@ class PartyQuizApp extends Homey.App {
       defaultQuiz = this.quizzes.find(q => q.id === updates.defaultQuizId);
       if (updates.defaultQuizId && !defaultQuiz) throw new Error('Standaardquiz niet gevonden.');
     }
-    this.serverConfig = {
+    const updatedConfig = {
       ...this.serverConfig,
       ...updates
     };
-    this.homey.settings.set('serverConfig', this.serverConfig);
-    if (newPartial.vapidSubject) {
-      this.homey.settings.set('vapidSubject', newPartial.vapidSubject);
-    }
+    this._persistServerConfig(updatedConfig);
+    this.homey.settings.set('serverConfig', updatedConfig);
+    this.homey.settings.set('vapidSubject', updatedConfig.vapidSubject);
+    this.serverConfig = updatedConfig;
     if (defaultQuiz && this.quizEngine && this.quizEngine.phase === 'lobby' &&
         (!this.quizEngine.activeQuiz || this.quizEngine.activeQuiz.id !== defaultQuiz.id)) {
       this.quizEngine.selectQuizForLobby(defaultQuiz);
@@ -501,8 +598,16 @@ class PartyQuizApp extends Homey.App {
     });
     this.expressApp.post('/api/login', (req, res) => {
       if (!req.is('application/json')) return res.status(415).json({ error: 'JSON vereist.' });
-      if (!this.adminSecurity.authenticate(req.body && req.body.password, req.socket.remoteAddress)) {
-        return res.status(401).json({ error: 'Ongeldig wachtwoord, niet ingesteld of te veel pogingen.' });
+      const auth = this.adminSecurity.authenticateDetails(req.body && req.body.password, req.socket.remoteAddress);
+      if (!auth.ok) {
+        if (auth.reason === 'not_configured') {
+          return res.status(400).json({ error: 'Er is nog geen beheerderswachtwoord ingesteld. Stel het eerste wachtwoord in via de app-instellingen.' });
+        }
+        if (auth.reason === 'locked') {
+          const minutes = Math.max(1, Math.ceil(auth.retryAfterSeconds / 60));
+          return res.status(429).json({ error: `Te veel pogingen. Probeer het over ${minutes} minuten opnieuw.`, retryAfterSeconds: auth.retryAfterSeconds });
+        }
+        return res.status(401).json({ error: 'Het beheerderswachtwoord is onjuist.' });
       }
       const token = this.adminSecurity.createSession();
       const secure = req.secure || req.headers['x-forwarded-proto'] === 'https';
@@ -524,7 +629,7 @@ class PartyQuizApp extends Homey.App {
     });
     this.expressApp.use((req, res, next) => {
       const requestPath = req.path.toLowerCase().replace(/\/+$/, '') || '/';
-      const publicApi = (req.method === 'GET' && ['/api/state', '/api/qr', '/api/vapid-public-key'].includes(requestPath)) ||
+      const publicApi = (req.method === 'GET' && ['/api/state', '/api/qr', '/api/vapid-public-key', '/api/i18n', '/api/samples/json'].includes(requestPath)) ||
         (req.method === 'POST' && ['/api/push/subscribe', '/api/push/player-test', '/api/player/reset'].includes(requestPath));
       const adminPage = /^\/(admin|host|settings)(\/|$)/.test(requestPath);
       if ((requestPath.startsWith('/api/') && !publicApi) || adminPage) {
@@ -548,6 +653,10 @@ class PartyQuizApp extends Homey.App {
     this.expressApp.get('/admin-navigation.js', (req, res) => {
       res.sendFile(path.join(__dirname, 'public', 'admin-navigation.js'));
     });
+    this.expressApp.get('/i18n.js', (req, res) => {
+      res.setHeader('Content-Type', 'application/javascript');
+      res.sendFile(path.join(__dirname, 'public', 'i18n.js'));
+    });
 
     // Pretty URLs map to their index.html
     const uiIndexRoutes = {
@@ -567,6 +676,32 @@ class PartyQuizApp extends Homey.App {
     this.expressApp.use('/play', express.static(path.join(__dirname, 'public', 'play')));
     this.expressApp.use('/admin', express.static(path.join(__dirname, 'public', 'admin')));
     this.expressApp.use('/settings', express.static(path.join(__dirname, 'settings')));
+
+    this.expressApp.get('/api/i18n', (req, res) => {
+      res.json({ language: this._getAppLanguage() });
+    });
+
+    this.expressApp.get('/api/diagnostics', (req, res) => {
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({
+        app: {
+          id: 'dev.charlesderidder.partyquiz',
+          version: '1.0.0',
+          sdk: 3,
+          node: process.version
+        },
+        state: {
+          quizCount: this.quizzes.length,
+          activePhase: this.quizEngine ? this.quizEngine.phase : 'unknown',
+          playerCount: this.quizEngine && this.quizEngine.players ? this.quizEngine.players.size : 0,
+          pushSubscriptionCount: this.pushManager ? this.pushManager.subscriptions.size : 0
+        },
+        support: {
+          issues: 'https://github.com/charlesderidder/party-quiz/issues',
+          source: 'https://github.com/charlesderidder/party-quiz'
+        }
+      });
+    });
 
     // API: Live State & QR Code
     this.expressApp.get('/api/state', (req, res) => {
@@ -724,21 +859,29 @@ class PartyQuizApp extends Homey.App {
       res.json({ success: true, quizzes: this.quizzes });
     });
 
-    // API: Quiz backups
+    // API: JSON quiz backups
     this.expressApp.get('/api/backup', (req, res) => {
       if (!this.quizzes.every(FileImporter.isValidBackupQuiz)) {
         return res.status(422).json({ error: 'Een quiz bevat ongeldige gegevens. Controleer en bewaar de quiz opnieuw voordat je een back-up maakt.' });
       }
-      const backup = JSON.stringify({ format: 'party-quiz-backup', version: 1, quizzes: this.quizzes }, null, 2);
+      const backup = JSON.stringify({
+        format: 'party-quiz-backup',
+        schemaVersion: 1,
+        exportedAt: new Date().toISOString(),
+        appVersion: '1.0.0',
+        quizzes: this.quizzes,
+        assets: []
+      }, null, 2);
       if (Buffer.byteLength(backup, 'utf8') > uploadLimit) {
         return res.status(413).json({ error: 'De back-up is groter dan 10 MB en kan niet worden teruggezet.' });
       }
+      const date = new Date().toISOString().slice(0, 10);
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.setHeader('Content-Disposition', 'attachment; filename="party-quiz-backup.json"');
+      res.setHeader('Content-Disposition', `attachment; filename="party-quiz-backup-${date}.json"`);
       res.send(backup);
     });
 
-    this.expressApp.post('/api/backup/restore', (req, res, next) => {
+    this.expressApp.post('/api/backup/preview', (req, res, next) => {
       upload.single('file')(req, res, err => {
         if (err) return res.status(err.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({ error: err.message });
         next();
@@ -751,30 +894,86 @@ class PartyQuizApp extends Homey.App {
       } catch (err) {
         return res.status(400).json({ error: 'Het back-upbestand bevat geen geldige JSON.' });
       }
-      if (!backup || backup.format !== 'party-quiz-backup' || backup.version !== 1 || !Array.isArray(backup.quizzes)) {
-        return res.status(400).json({ error: 'Ongeldig of niet-ondersteund Party Quiz back-upbestand.' });
-      }
-      if (!backup.quizzes.every(FileImporter.isValidBackupQuiz)) {
-        return res.status(400).json({ error: 'De back-up bevat ongeldige quizgegevens.' });
-      }
-      const copies = backup.quizzes.map(quiz => ({
-        ...quiz,
-        id: `quiz_${crypto.randomUUID()}`,
-        questions: quiz.questions.map(question => ({ ...question, id: `q_${crypto.randomUUID()}` }))
-      }));
       try {
-        if (copies.length) {
-          this._saveQuizzes([...this.quizzes, ...copies], { requireFile: true });
-          if (!this.quizEngine.activeQuiz) this.quizEngine.selectQuizForLobby(copies[0]);
+        FileImporter.validateBackup(backup);
+      } catch (err) {
+        return res.status(400).json({ error: err.message });
+      }
+      const existingIds = new Set(this.quizzes.map(quiz => quiz.id));
+      const existingTitles = new Set(this.quizzes.map(quiz => quiz.title.trim().toLowerCase()));
+      const duplicates = backup.quizzes.filter(quiz =>
+        existingIds.has(quiz.id) || existingTitles.has(String(quiz.title).trim().toLowerCase())
+      );
+      const conflicts = backup.quizzes.filter(quiz =>
+        existingIds.has(quiz.id) && !existingTitles.has(String(quiz.title).trim().toLowerCase())
+      );
+      res.json({
+        success: true,
+        quizzesToImport: backup.quizzes.length,
+        existingQuizzes: this.quizzes.length,
+        duplicates: duplicates.length,
+        conflicts: conflicts.length
+      });
+    });
+
+    this.expressApp.post('/api/backup/restore', (req, res, next) => {
+      upload.single('file')(req, res, err => {
+        if (err) return res.status(err.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({ error: err.message });
+        next();
+      });
+    }, (req, res) => {
+      if (!req.file) return res.status(400).json({ error: 'Geen back-upbestand geüpload.' });
+      const mode = req.body && req.body.mode;
+      if (!['replace', 'merge'].includes(mode)) {
+        return res.status(400).json({ error: 'Kies vervangings- of samenvoegmodus.' });
+      }
+      let backup;
+      try {
+        backup = JSON.parse(req.file.buffer.toString('utf8'));
+        FileImporter.validateBackup(backup);
+      } catch (err) {
+        return res.status(400).json({ error: err.message.includes('JSON') ? err.message : err.message });
+      }
+
+      let importedQuizzes;
+      if (mode === 'replace') {
+        importedQuizzes = backup.quizzes.map(quiz => ({
+          ...quiz,
+          id: `quiz_${crypto.randomUUID()}`,
+          questions: quiz.questions.map(question => ({ ...question, id: `q_${crypto.randomUUID()}` }))
+        }));
+      } else {
+        const existingIds = new Set(this.quizzes.map(quiz => quiz.id));
+        const existingTitles = new Set(this.quizzes.map(quiz => quiz.title.trim().toLowerCase()));
+        importedQuizzes = [];
+        for (const quiz of backup.quizzes) {
+          const titleKey = String(quiz.title).trim().toLowerCase();
+          if (existingIds.has(quiz.id) || existingTitles.has(titleKey)) continue;
+          importedQuizzes.push({
+            ...quiz,
+            id: `quiz_${crypto.randomUUID()}`,
+            questions: quiz.questions.map(question => ({ ...question, id: `q_${crypto.randomUUID()}` }))
+          });
         }
-        res.json({ success: true, imported: copies.length, quizzes: copies });
+      }
+      try {
+        const nextQuizzes = mode === 'replace'
+          ? importedQuizzes
+          : [...this.quizzes, ...importedQuizzes];
+        this._saveQuizzes(nextQuizzes, { requireFile: true });
+        if (!nextQuizzes.length) {
+          this.quizEngine.activeQuiz = null;
+        } else if (!this.quizEngine.activeQuiz || mode === 'replace') {
+          this.quizEngine.selectQuizForLobby(nextQuizzes[0]);
+        }
+        res.json({ success: true, imported: importedQuizzes.length, mode, quizzes: nextQuizzes });
       } catch (err) {
         this.log('[Backup] Terugzetten mislukt:', err.message);
         res.status(500).json({ error: 'De back-up kon niet worden opgeslagen. Controleer de opslag en probeer opnieuw.' });
       }
     });
 
-    // API: File Import (.xlsx, .csv, .json) & Sample downloads
+    // API: Single-quiz JSON import and sample download
     this.expressApp.post('/api/import', upload.single('file'), (req, res) => {
       try {
         if (!req.file) {
@@ -798,37 +997,11 @@ class PartyQuizApp extends Homey.App {
       }
     });
 
-    this.expressApp.get('/api/samples/:format', (req, res) => {
-      const fmt = (req.params.format || '').toLowerCase();
-      if (fmt === 'json') {
-        res.setHeader('Content-Type', 'application/json; charset=utf-8');
-        res.setHeader(
-          'Content-Disposition',
-          'attachment; filename="homey-party-quiz-voorbeeld.json"'
-        );
-        return res.send(FileImporter.generateSampleJson());
-      }
-      if (fmt === 'csv') {
-        res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-        res.setHeader(
-          'Content-Disposition',
-          'attachment; filename="homey-party-quiz-voorbeeld.csv"'
-        );
-        return res.send(FileImporter.generateSampleCsv());
-      }
-      if (fmt === 'xlsx') {
-        const buf = FileImporter.generateSampleXlsxBuffer();
-        res.setHeader(
-          'Content-Type',
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-        );
-        res.setHeader(
-          'Content-Disposition',
-          'attachment; filename="homey-party-quiz-voorbeeld.xlsx"'
-        );
-        return res.send(buf);
-      }
-      res.status(400).json({ error: 'Ongeldig formaat. Kies xlsx, csv of json.' });
+    this.expressApp.get('/api/samples/json', (req, res) => {
+      const language = String(req.query.lang || '').toLowerCase().startsWith('nl') ? 'nl' : 'en';
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="party-quiz-sample-${language}.json"`);
+      res.send(FileImporter.generateSampleJson(language));
     });
 
     // API: Server & Reverse-Proxy Settings

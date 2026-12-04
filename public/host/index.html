@@ -207,10 +207,10 @@
       box-shadow: var(--shadow-soft);
     }
 
-    /* Reveal & Podium Split */
+    /* Reveal leaderboard */
     .reveal-grid {
       display: grid;
-      grid-template-columns: 1.05fr 1fr;
+      grid-template-columns: 1fr;
       gap: 24px;
     }
 
@@ -449,15 +449,6 @@
       </div>
 
       <div class="reveal-grid">
-        <!-- Animated Top 3 Podium -->
-        <div class="glass-card" style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between;">
-          <div style="display: flex; align-items: center; justify-content: space-between;">
-            <h3 style="font-size: 20px; font-weight: 800;">🏆 Top 3 Podium</h3>
-            <span class="glass-pill">Live Tussenstand</span>
-          </div>
-          <div id="revealPodiumStage" class="podium-stage"></div>
-        </div>
-
         <!-- Full Leaderboard with Climbers & Fallers -->
         <div class="glass-card" style="padding: 24px;">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
@@ -490,5 +481,6 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="/host/host.js"></script>
+  <script src="/i18n.js"></script>
 </body>
 </html>

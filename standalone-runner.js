@@ -23,6 +23,11 @@ function saveSettingsToDisk() {
   }
 }
 
+if (process.env.PARTY_QUIZ_ADMIN_PASSWORD) {
+  delete memorySettings.adminPasswordHash;
+  saveSettingsToDisk();
+}
+
 class MockFlowCard {
   constructor(id, type) {
     this.id = id;

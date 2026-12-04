@@ -1,12 +1,13 @@
 [
   {
-    "id": "quiz_homey_smarthome",
-    "title": "Homey & Smart Home Party Quiz",
-    "description": "Test wie in de woonkamer de echte Smart Home & Homey Pro expert is!",
+    "id": "quiz__smarthome_en",
+    "language": "en",
+    "title": "Smart Home Party Quiz",
+    "description": "Find out who knows the most about smart homes!",
     "questions": [
       {
-        "id": "q_smarthome_1",
-        "question": "In welke Nederlandse stad is Athom (de maker van Homey) opgericht?",
+        "id": "q_smarthome_en_1",
+        "question": "In which Dutch city was Athom, the maker of Homey, founded?",
         "options": [
           "Eindhoven",
           "Enschede",
@@ -18,21 +19,21 @@
         "points": 1000
       },
       {
-        "id": "q_smarthome_2",
-        "question": "Hoeveel punten verdien je in Party Quiz als je binnen de allereerste seconde goed antwoordt?",
+        "id": "q_smarthome_en_2",
+        "question": "How many points do you earn in Party Quiz for answering correctly within the very first second?",
         "options": [
-          "500 punten",
-          "750 punten",
-          "1000 punten",
-          "1500 punten"
+          "500 points",
+          "750 points",
+          "1000 points",
+          "1500 points"
         ],
         "correctIndex": 2,
         "timeLimit": 20,
         "points": 1000
       },
       {
-        "id": "q_smarthome_3",
-        "question": "Hoe heet de geavanceerde visuele automatiseringseditor van Homey op web en tablet?",
+        "id": "q_smarthome_en_3",
+        "question": "What is the name of Homey's advanced visual automation editor for web and tablet?",
         "options": [
           "Advanced Flow",
           "Homey Script Blueprints",
@@ -44,8 +45,8 @@
         "points": 1000
       },
       {
-        "id": "q_smarthome_4",
-        "question": "Welke draadloze technologie werkt in Europa op 868.42 MHz voor slimme sensoren en dimmers?",
+        "id": "q_smarthome_en_4",
+        "question": "Which wireless technology operates at 868.42 MHz in Europe for smart sensors and dimmers?",
         "options": [
           "Zigbee 3.0",
           "Bluetooth Low Energy",
@@ -57,11 +58,11 @@
         "points": 1000
       },
       {
-        "id": "q_smarthome_5",
-        "question": "Welke virtualisatiesoftware wordt vaak gebruikt om Homey Self-Hosted Server (SHS) lokaal te draaien?",
+        "id": "q_smarthome_en_5",
+        "question": "Which virtualization platform is commonly used to run Homey Self-Hosted Server locally?",
         "options": [
           "Proxmox VE",
-          "GameBoy Advance Emulator",
+          "Game Boy Advance Emulator",
           "Adobe Creative Cloud",
           "Winamp Server"
         ],
@@ -72,58 +73,39 @@
     ]
   },
   {
-    "id": "quiz_nl_pubquiz",
-    "title": "De Grote Vrijdagavond Pubquiz",
-    "description": "Algemene kennis, muziek, wetenschap en gezelligheid voor de hele groep!",
+    "id": "quiz_en_pubquiz",
+    "language": "en",
+    "title": "Friday Evening Pub Quiz",
+    "description": "General knowledge, science and fun for the whole group!",
     "questions": [
       {
-        "id": "q_pub_1",
-        "question": "Welke planeet in ons zonnestelsel staat het dichtst bij de zon?",
-        "options": [
-          "Venus",
-          "Mercurius",
-          "Mars",
-          "Jupiter"
-        ],
+        "id": "q_en_pub_1",
+        "question": "Which planet is closest to the Sun?",
+        "options": ["Venus", "Mercury", "Mars", "Jupiter"],
         "correctIndex": 1,
         "timeLimit": 20,
         "points": 1000
       },
       {
-        "id": "q_pub_2",
-        "question": "Wat is het scheikundige symbool voor het edelmetaal Goud?",
-        "options": [
-          "Ag",
-          "Gd",
-          "Au",
-          "Fe"
-        ],
+        "id": "q_en_pub_2",
+        "question": "What is the chemical symbol for gold?",
+        "options": ["Ag", "Gd", "Au", "Fe"],
         "correctIndex": 2,
         "timeLimit": 20,
         "points": 1000
       },
       {
-        "id": "q_pub_3",
-        "question": "Uit hoeveel veldspelers (inclusief keeper) bestaat één voetbalteam op het veld?",
-        "options": [
-          "10 spelers",
-          "11 spelers",
-          "12 spelers",
-          "9 spelers"
-        ],
+        "id": "q_en_pub_3",
+        "question": "How many outfield and goalkeeper players does one football team have on the field?",
+        "options": ["10", "11", "12", "9"],
         "correctIndex": 1,
         "timeLimit": 20,
         "points": 1000
       },
       {
-        "id": "q_pub_4",
-        "question": "Welk land heeft de langste kustlijn ter wereld?",
-        "options": [
-          "Australië",
-          "Noorwegen",
-          "Canada",
-          "Brazilië"
-        ],
+        "id": "q_en_pub_4",
+        "question": "Which country has the longest coastline in the world?",
+        "options": ["Australia", "Norway", "Canada", "Brazil"],
         "correctIndex": 2,
         "timeLimit": 20,
         "points": 1000

@@ -51,7 +51,7 @@ homey-party-quiz/
 ├── lib/
 │   ├── QuizEngine.js                 # State machine, puntentelling, ranking, Flow-triggers
 │   ├── PushManager.js                # VAPID-keys in Homey.settings + Web Push verzenden
-│   └── FileImporter.js               # .xlsx / .csv / .json parser + voorbeeldgeneratoren
+│   └── FileImporter.js               # JSON quiz parser en voorbeeldgenerator
 ├── public/
 │   ├── index.html                    # Overzicht / hub
 │   ├── sw.js                         # Service Worker (Web Push)
@@ -60,7 +60,7 @@ homey-party-quiz/
 │   ├── play/{index.html,play.js}     # 📱 Spelersscherm
 │   └── admin/{index.html,admin.js}   # ⚙️ Beheer & quiz-editor
 ├── settings/index.html               # Homey App Settings-pagina
-├── userdata/quizzes.json             # Startquizzen (NL)
+├── userdata/quizzes.json             # Engelse startquizzen
 ├── locales/{nl,en}.json
 ├── scripts/build-manifest.js         # .homeycompose → app.json
 └── scripts/e2e-test.js               # end-to-end integratietests
@@ -77,7 +77,7 @@ npm start                 # → http://localhost:3456
 
 Bij zelfstandig gebruik is beheer pas toegankelijk nadat bij de eerste start de
 omgevingsvariabele `PARTY_QUIZ_ADMIN_PASSWORD` is ingesteld op een uniek wachtwoord van
-minimaal 12 tekens. In PowerShell:
+minimaal 6 tekens. In PowerShell:
 
 ```powershell
 $env:PARTY_QUIZ_ADMIN_PASSWORD = Read-Host "Eerste beheerderswachtwoord"
@@ -256,7 +256,7 @@ en `/play` (teller + decaying gauge).
 ### ⚙️ `/admin` (en Homey App Settings)
 - Volledige **CRUD** quizeditor: quiz aanmaken/verwijderen, vragen toevoegen/verwijderen/herordenen.
 - Per vraag: vraagtekst, tijdslimiet (5–90s), punten, 4 opties en het juiste antwoord.
-- **Import** van `.xlsx`, `.csv` en `.json` met downloadbare voorbeeldbestanden per formaat.
+- **Import** van JSON met een downloadbaar voorbeeldbestand.
 - **Back-up:** download alle opgeslagen quizzen als JSON en zet ze terug als nieuwe kopieën.
   Niet-opgeslagen wijzigingen, spelers, scores en instellingen zitten niet in de back-up.
   Back-upbestanden mogen maximaal 10 MB groot zijn.
@@ -317,10 +317,10 @@ POST /api/push/regenerate-vapid       nieuwe VAPID-keys
 GET  /api/quizzes                     alle quizzen
 POST /api/quizzes                     quiz opslaan (nieuw of bestaand)
 DELETE /api/quizzes/:id               quiz verwijderen
-POST /api/import                      .xlsx/.csv/.json upload (multipart)
+POST /api/import                      JSON-upload (multipart)
 GET  /api/backup                      back-up van alle opgeslagen quizzen
 POST /api/backup/restore              back-up terugzetten als nieuwe kopieën
-GET  /api/samples/{xlsx|csv|json}     voorbeeldbestand downloaden
+GET  /api/samples/json                voorbeeldbestand downloaden
 GET  /api/settings  ·  POST /api/settings · POST /api/settings/password
 POST /api/control/{select-quiz|start|next|bonus}
 POST /api/flow/evaluate-condition      EN-conditie testen
@@ -334,7 +334,8 @@ Socket.io-events: `quiz_state`, `timer_tick`, `flow_event`, `push_notification`,
 Alleen status, QR, de publieke VAPID-sleutel en de spelers-API's voor
 push en sessiebeëindiging zijn publiek. Overige web-API's en host-events vereisen een beheerderssessie.
 Pushregistratie en de eigen testpush vereisen het spelergeheim; registratie accepteert uitsluitend ondersteunde
-HTTPS-pushproviders. De Homey-beheer-API verwacht `adminPassword` in de POST-body.
+HTTPS-pushproviders. De Homey API voor quizbeheer en spelbediening verwacht `adminPassword`
+in de POST-body; de app-instellingen gebruiken de afgeschermde Homey-instellingencontext.
 
 ---
 
@@ -345,11 +346,12 @@ HTTPS-pushproviders. De Homey-beheer-API verwacht `adminPassword` in de POST-bod
 | Quizzen & vragen | `/userdata/quizzes.json` + `Homey.settings['quizzes']` |
 | VAPID-keys | `Homey.settings['vapidKeys']` (automatisch gegenereerd bij 1e start) |
 | Pushabonnementen | `Homey.settings['pushSubscriptions']` |
-| Server/HTTPS-instellingen | `Homey.settings['serverConfig']` |
+| Server/HTTPS-instellingen en VAPID-subject | `/userdata/server-config.json` + `Homey.settings['serverConfig']` |
 | Beheerderswachtwoord | `Homey.settings['adminPasswordHash']` (gezouten hash) |
 
-Het bestand `userdata/homey-settings.json` bevat lokale instellingen, waaronder VAPID-sleutels
-en pushabonnementen, en wordt daarom niet in Git of het Homey-installatiepakket opgenomen. `userdata/quizzes.json` bevat de
+De serverconfiguratie wordt ook in `/userdata/server-config.json` opgeslagen, zodat de publieke URL
+en het VAPID-contact behouden blijven als Homey-instellingen bij een app-update ontbreken.
+VAPID-sleutels en pushabonnementen blijven in Homey-instellingen opgeslagen. `userdata/quizzes.json` bevat de
 startquizzen en kan tijdens lokaal gebruik worden aangepast; controleer wijzigingen voordat je ze publiceert.
 
 ---
@@ -357,7 +359,9 @@ startquizzen en kan tijdens lokaal gebruik worden aangepast; controleer wijzigin
 ## 10. Tests
 
 ```bash
-node --test scripts/player-sound-test.js scripts/security-test.js scripts/settings-test.js scripts/quiz-engine-test.js
+npm run check:release
+npm run test:unit
+npm run test:backup
 npm start                      # in terminal 1
 node scripts/e2e-test.js       # in terminal 2, met PARTY_QUIZ_TEST_PASSWORD
 ```
@@ -367,5 +371,5 @@ een aparte testinstantie, niet tegen een Homey met echte gebruikersgegevens.
 
 De integratietests dekken: Socket.io-verbinding, joinen, tijdscores (1000 → 0), dubbele
 antwoorden weigeren, live antwoordteller, reveal, podium/rankdelta's, alle Flow-triggers,
-EN-condities, bonuspunten, einde quiz + `player_won`, CRUD, import van alle 3 formaten,
+EN-condities, bonuspunten, einde quiz + `player_won`, CRUD, JSON-import,
 instellingen/QR-URL, VAPID en sessieherstel.

@@ -101,7 +101,7 @@
         q =>
           `<option value="${escapeHtml(q.id)}" ${
             q.id === activeQuizId ? 'selected' : ''
-          }>📚 ${escapeHtml(q.title)} (${q.questionCount} vragen)</option>`
+              }>📚 ${escapeHtml(q.title)} (${q.questionCount} vragen)</option>`
       )
       .join('');
   }
@@ -143,9 +143,18 @@
   }
 
   function renderLobby(state) {
-    document.getElementById('lobbyQuizTitle').textContent = state.quizTitle || 'Party Quiz';
-    document.getElementById('lobbyQuizDesc').textContent =
-      state.quizDescription || `${state.totalQuestions} vragen klaar om te starten.`;
+    const title = document.getElementById('lobbyQuizTitle');
+    title.dataset.i18nIgnore = '';
+    title.textContent = state.quizTitle || 'Party Quiz';
+    const description = document.getElementById('lobbyQuizDesc');
+    if (state.quizDescription) {
+      description.dataset.i18nIgnore = '';
+      description.textContent = state.quizDescription;
+    } else {
+      description.removeAttribute('data-i18n-ignore');
+      const fallback = `${state.totalQuestions} vragen klaar om te starten.`;
+      description.textContent = window.PartyQuizI18n ? window.PartyQuizI18n.t(fallback) : fallback;
+    }
     document.getElementById('lobbyPlayerCount').textContent = state.totalPlayers || 0;
 
     const grid = document.getElementById('lobbyPlayersGrid');
@@ -165,7 +174,7 @@
             <span class="player-avatar-dot" style="background: ${escapeHtml(p.color || '#00A4E8')}">
               ${escapeHtml(p.avatar || '🎉')}
             </span>
-            <span class="player-name">${escapeHtml(p.name)}</span>
+            <span class="player-name" data-i18n-ignore>${escapeHtml(p.name)}</span>
           </div>
           <button class="btn-homey btn-sm" style="padding: 4px 8px; font-size: 11px;" onclick="window.__kickPlayer('${escapeHtml(p.id)}')" title="Verwijder speler">✕</button>
         </div>
@@ -186,7 +195,9 @@
     document.getElementById('qPointsTicker').textContent = state.currentAvailablePoints;
     document.getElementById('qAnsweredCount').textContent = state.answeredCount;
     document.getElementById('qTotalPlayers').textContent = state.totalPlayers;
-    document.getElementById('qTextBanner').textContent = q.question;
+    const questionText = document.getElementById('qTextBanner');
+    questionText.dataset.i18nIgnore = '';
+    questionText.textContent = q.question;
 
     const pct = Math.max(
       0,
@@ -200,7 +211,7 @@
         (opt, idx) => `
       <div class="answer-tile answer-tile-${idx}" style="cursor: default;">
         <span class="answer-shape">${SHAPES[idx]}</span>
-        <span>${escapeHtml(opt)}</span>
+        <span data-i18n-ignore>${escapeHtml(opt)}</span>
       </div>
     `
       )
@@ -232,7 +243,7 @@
         }" style="cursor: default; justify-content: space-between;">
           <div style="display:flex;align-items:center;gap:14px;">
             <span class="answer-shape">${SHAPES[idx]}</span>
-            <span>${escapeHtml(opt)}</span>
+            <span data-i18n-ignore>${escapeHtml(opt)}</span>
           </div>
           <div style="display:flex;align-items:center;gap:8px;font-size:16px;background:rgba(0,0,0,0.25);padding:6px 12px;border-radius:12px;">
             <span>${isCorrect ? '✅' : ''}</span>
@@ -243,7 +254,6 @@
       })
       .join('');
 
-    renderPodium('revealPodiumStage', state.top3 || []);
     renderLeaderboard('revealLeaderboardList', state.leaderboard || []);
   }
 
@@ -284,7 +294,7 @@
           <div class="podium-avatar" style="border-color: ${escapeHtml(player.color || '#00A4E8')}">
             ${escapeHtml(player.avatar || '🎉')}
           </div>
-          <div class="podium-name">${escapeHtml(player.name)}</div>
+          <div class="podium-name" data-i18n-ignore>${escapeHtml(player.name)}</div>
           <div style="margin-bottom: 6px;">${deltaHtml}</div>
           <div class="podium-pillar pillar-${rank}">
             <div style="font-size: 24px;">${medal}</div>
@@ -318,7 +328,7 @@
             <span class="lb-pos">#${p.position}</span>
             <span style="font-size: 20px;">${escapeHtml(p.avatar || '🎉')}</span>
             <div>
-              <div style="font-weight: 800; font-size: 15px;">${escapeHtml(p.name)}</div>
+              <div style="font-weight: 800; font-size: 15px;" data-i18n-ignore>${escapeHtml(p.name)}</div>
               <div style="font-size: 11.5px; color: var(--text-muted);">
                 Vorige plek: #${p.previousPosition || p.position}
               </div>
@@ -362,6 +372,10 @@
   // =========================================================================
   socket.on('quiz_state', state => {
     renderState(state);
+  });
+
+  window.addEventListener('party-quiz-i18n-ready', () => {
+    if (currentState) renderState(currentState);
   });
 
   let lastWholeSecond = null;

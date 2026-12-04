@@ -129,7 +129,7 @@
       <div class="homey-orb">⚙️</div>
       <div>
         <div style="font-weight: 800; font-size: 18px;">Party Quiz — Beheer &amp; Quiz Editor</div>
-        <div style="font-size: 12px; color: var(--text-muted);">Homey App Settings • CRUD Editor • Excel/CSV/JSON Import • VAPID</div>
+        <div style="font-size: 12px; color: var(--text-muted);">Homey App Settings • CRUD Editor • JSON Import • VAPID</div>
       </div>
     </a>
 
@@ -195,11 +195,11 @@
       </div>
     </section>
 
-    <!-- TAB 2: IMPORT (.XLSX, .CSV, .JSON) -->
+    <!-- TAB 2: JSON import and backup -->
     <section id="tabImport" class="glass-card" style="padding: 28px; display: none; flex-direction: column; gap: 22px;">
       <div>
         <span class="glass-pill" style="color: var(--homey-blue); margin-bottom: 8px;">📥 Bulk Quiz Importeren</span>
-        <h2 style="font-size: 24px; font-weight: 900;">Upload een Quiz via Excel (.xlsx), CSV of JSON</h2>
+        <h2 style="font-size: 24px; font-weight: 900;">Upload een quiz als JSON</h2>
         <p style="font-size: 14px; color: var(--text-muted); margin-top: 4px;">
           Download eerst een van de voorbeeldbestanden hieronder, vul je eigen vragen in en upload het bestand direct in Party Quiz.
         </p>
@@ -207,8 +207,6 @@
 
       <!-- Download Sample Buttons -->
       <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-        <a href="/api/samples/xlsx" download class="btn-homey">📊 Download Voorbeeld .XLSX (Excel)</a>
-        <a href="/api/samples/csv" download class="btn-homey">📄 Download Voorbeeld .CSV</a>
         <a href="/api/samples/json" download class="btn-homey">🧩 Download Voorbeeld .JSON</a>
       </div>
 
@@ -219,27 +217,35 @@
         </div>
 
         <div>
-          <label style="font-size: 13px; font-weight: 700; display: block; margin-bottom: 6px;">Selecteer bestand (.xlsx, .csv of .json)</label>
-          <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv,.json" class="input-homey" required />
+          <label style="font-size: 13px; font-weight: 700; display: block; margin-bottom: 6px;">Selecteer JSON-bestand</label>
+          <input type="file" id="importFileInput" accept=".json,application/json" class="input-homey" required />
         </div>
 
         <button type="submit" class="btn-homey btn-primary btn-lg">🚀 Bestand Uploaden &amp; Importeren</button>
       </form>
 
-      <div style="background: var(--surface-subtle); padding: 18px; border-radius: 18px; font-size: 13px; line-height: 1.6;">
-        <strong>Ondersteunde kolomnamen in Excel (.xlsx) &amp; CSV:</strong><br />
-        <code>vraag</code> | <code>optie_1</code> | <code>optie_2</code> | <code>optie_3</code> | <code>optie_4</code> | <code>juist_antwoord</code> (1 t/m 4 of A t/m D) | <code>tijdslimiet</code> (standaard 20 sec) | <code>punten</code> (standaard 1000)
-      </div>
-
       <div style="background: var(--surface-subtle); padding: 18px; border-radius: 18px;">
         <h3>Back-up van alle opgeslagen quizzen</h3>
-        <p style="font-size: 13px; margin: 8px 0 12px;">Download een JSON-back-up of zet deze terug als nieuwe kopieën. Niet-opgeslagen wijzigingen worden niet meegenomen.</p>
+        <p style="font-size: 13px; margin: 8px 0 12px;">Download een JSON-back-up. Vervangen verwijdert bestaande quizzen; samenvoegen houdt bestaande quizzen en slaat dubbels over.</p>
         <button id="btnExportBackup" type="button" class="btn-homey">💾 Download back-up</button>
         <form id="restoreBackupForm" style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px;">
           <label for="backupFileInput">Back-upbestand (.json)</label>
           <input type="file" id="backupFileInput" accept=".json,application/json" class="input-homey" required />
-          <button type="submit" class="btn-homey">📥 Back-up terugzetten</button>
+          <select id="backupMode" class="input-homey" style="max-width: 220px;">
+            <option value="merge">Samenvoegen</option>
+            <option value="replace">Vervangen (let op)</option>
+          </select>
+          <button type="submit" class="btn-homey">📥 Back-up importeren</button>
         </form>
+        <div id="backupPreview" style="display:none;margin-top:12px;padding:12px;border-radius:12px;"></div>
+      </div>
+      <div style="background: var(--surface-subtle); padding: 18px; border-radius: 18px;">
+        <h3>Ondersteuning</h3>
+        <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <a class="btn-homey" href="https://github.com/charlesderidder/party-quiz/issues/new?template=bug_report.yml" target="_blank" rel="noopener">Meld een fout</a>
+          <a class="btn-homey" href="https://github.com/charlesderidder/party-quiz/issues/new?template=feature_request.yml" target="_blank" rel="noopener">Vraag een functie aan</a>
+          <a class="btn-homey" href="https://github.com/charlesderidder/party-quiz" target="_blank" rel="noopener">Broncode</a>
+        </p>
       </div>
     </section>
 
@@ -298,6 +304,7 @@
 
   </main>
 
+  <script src="/i18n.js"></script>
   <script src="/socket.io/socket.io.js"></script>
   <script src="/admin/admin.js"></script>
 </body>
