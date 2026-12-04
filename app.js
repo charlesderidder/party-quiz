@@ -551,6 +551,17 @@ class PartyQuizApp extends Homey.App {
             description: `Plek #${p.position} • ${p.score} pt`
           }));
       });
+
+      const sendTimelineMessageCard = this.homey.flow.getActionCard('send_timeline_message');
+      sendTimelineMessageCard.registerRunListener(async args => {
+        const message = String(args.bericht || '').trim();
+        if (!message) throw new Error('Bericht voor de Homey-tijdlijn mag niet leeg zijn.');
+        if (!this.homey.notifications || typeof this.homey.notifications.createNotification !== 'function') {
+          throw new Error('Homey-tijdlijnmeldingen zijn niet beschikbaar.');
+        }
+        await this.homey.notifications.createNotification({ excerpt: message });
+        return true;
+      });
     } catch (err) {
       this.log('[Flow] Action cards registratie fout:', err.message);
     }
@@ -1155,17 +1166,19 @@ class PartyQuizApp extends Homey.App {
   }
 
   _removePlayers(playerIds) {
-    const players = playerIds.map(id => this.quizEngine.players.get(id)).filter(Boolean);
-    const ids = players.map(player => player.id);
-    this.pushManager.removeSubscriptions(ids);
-    for (const player of players) {
-      this.removedPlayerIds.add(player.id);
-      this.playerSecrets.delete(player.id);
-      this.playerPushTests.delete(player.id);
+    const ids = new Set();
+    for (const playerId of playerIds) {
+      const player = this.quizEngine.players.get(playerId);
+      if (player) ids.add(player.id);
     }
-    const removedIds = new Set(ids);
+    this.pushManager.removeSubscriptions(ids);
+    for (const playerId of ids) {
+      this.removedPlayerIds.add(playerId);
+      this.playerSecrets.delete(playerId);
+      this.playerPushTests.delete(playerId);
+    }
     for (const socket of this.io.sockets.sockets.values()) {
-      if (removedIds.has(socket.data.playerId)) {
+      if (ids.has(socket.data.playerId)) {
         socket.emit('player_removed');
         delete socket.data.playerId;
       }

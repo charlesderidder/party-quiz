@@ -1,0 +1,24 @@
+{
+  "title": {
+    "nl": "Plaats een bericht op de Homey-tijdlijn",
+    "en": "Post a message to the Homey Timeline"
+  },
+  "titleFormatted": {
+    "nl": "Plaats [[bericht]] op de Homey-tijdlijn",
+    "en": "Post [[bericht]] to the Homey Timeline"
+  },
+  "args": [
+    {
+      "name": "bericht",
+      "type": "text",
+      "title": {
+        "nl": "Bericht",
+        "en": "Message"
+      },
+      "placeholder": {
+        "nl": "Bijv. De quiz begint nu!",
+        "en": "E.g. The quiz starts now!"
+      }
+    }
+  ]
+}

@@ -312,6 +312,18 @@ test('eerste Homey-wachtwoord en mislukte inlogpogingen', async () => {
   assert.equal(security.authenticate('replacement-password', 'test'), true);
 });
 
+test('new admin sessions prune expired sessions without removing active ones', () => {
+  const security = new AdminSecurity({ get() {} });
+  security.sessions.set('expired', Date.now() - 1);
+  security.sessions.set('active', Date.now() + 60_000);
+
+  const token = security.createSession();
+
+  assert.equal(security.sessions.has('expired'), false);
+  assert.equal(security.sessions.has('active'), true);
+  assert.equal(security.sessions.has(token), true);
+});
+
 test('push subscriptions remain intact when bulk removal cannot be persisted', () => {
   const manager = new PushManager({
     homey: { settings: { set() { throw new Error('Storage unavailable'); } } },
@@ -320,4 +332,36 @@ test('push subscriptions remain intact when bulk removal cannot be persisted', (
   manager.subscriptions.set('player', { endpoint: 'https://fcm.googleapis.com/test' });
   assert.throws(() => manager.removeSubscriptions(['player']), /Storage unavailable/);
   assert.equal(manager.subscriptions.has('player'), true);
+});
+
+test('bulk push removal persists before deleting subscriptions from memory', () => {
+  let saved;
+  const manager = new PushManager({
+    homey: { settings: { set(key, value) { saved = { key, value }; } } },
+    log() {}
+  });
+  manager.subscriptions.set('removed', { endpoint: 'https://fcm.googleapis.com/removed' });
+  manager.subscriptions.set('kept', { endpoint: 'https://fcm.googleapis.com/kept' });
+
+  manager.removeSubscriptions(['removed', 'missing']);
+
+  assert.equal(manager.subscriptions.has('removed'), false);
+  assert.equal(manager.subscriptions.has('kept'), true);
+  assert.equal(saved.key, 'pushSubscriptions');
+  assert.deepEqual(saved.value, { kept: { endpoint: 'https://fcm.googleapis.com/kept' } });
+});
+
+test('broadcast push reports sent count without changing delivery behavior', async () => {
+  const realtimeEvents = [];
+  const manager = new PushManager({
+    homey: { settings: { set() {} } },
+    log() {},
+    onRealtimePush: (...args) => realtimeEvents.push(args)
+  });
+  manager.subscriptions.set('first', {});
+  manager.subscriptions.set('second', {});
+  manager.sendToPlayer = async playerId => ({ sent: playerId === 'first' });
+
+  assert.deepEqual(await manager.sendToAll({ body: 'Hello' }), { total: 2, sent: 1 });
+  assert.deepEqual(realtimeEvents, [['ALL', { body: 'Hello' }]]);
 });

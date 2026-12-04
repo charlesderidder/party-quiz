@@ -28,6 +28,31 @@ test('disconnecting an old socket does not disconnect a reconnected player', t =
   assert.equal(game.players.get('player').connected, false);
 });
 
+test('public state preserves player totals without exposing socket internals', t => {
+  const game = createGame(t);
+  game.joinOrReconnectPlayer({ playerId: 'connected', name: 'Connected', socketId: 'one' });
+  game.joinOrReconnectPlayer({ playerId: 'disconnected', name: 'Disconnected', socketId: 'two' });
+  game.handleDisconnect('two');
+
+  const state = game.getPublicState();
+  assert.equal(state.totalPlayers, 2);
+  assert.equal(state.connectedPlayers, 1);
+  assert.deepEqual(state.leaderboard.map(player => player.id), ['connected', 'disconnected']);
+  assert.equal(Object.hasOwn(state.leaderboard[0], 'socketId'), false);
+});
+
+test('selected quiz remains isolated from later source edits', t => {
+  const questions = [question('one')];
+  const quiz = { id: 'quiz', title: 'Quiz', questions };
+  const game = createGame(t, questions);
+  game.selectQuizForLobby(quiz);
+
+  quiz.title = 'Changed';
+  questions[0].question = 'Changed?';
+  assert.equal(game.activeQuiz.title, 'Quiz');
+  assert.equal(game.activeQuiz.questions[0].question, 'Vraag?');
+});
+
 test('multiple authenticated sockets remain usable until each disconnects', t => {
   const game = createGame(t);
   game.joinOrReconnectPlayer({ playerId: 'player', name: 'Speler', socketId: 'old' });
