@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Bug reports
+    url: https://github.com/charlesderidder/party-quiz/issues/new?template=bug_report.yml
+    about: Report a reproducible problem.
+  - name: Feature requests
+    url: https://github.com/charlesderidder/party-quiz/issues/new?template=feature_request.yml
+    about: Suggest an improvement.
+  - name: Existing issues
+    url: https://github.com/charlesderidder/party-quiz/issues
+    about: Search existing bug reports and feature requests.

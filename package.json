@@ -1,12 +1,15 @@
 {
-  "name": "com.homey.partyquiz",
+  "name": "dev.charlesderidder.partyquiz",
   "version": "1.0.0",
   "description": "Party Quiz - Realtime groepsquiz voor Homey Self-Hosted Server (SDK v3)",
   "main": "app.js",
   "scripts": {
     "start": "node standalone-runner.js",
     "build:manifest": "node scripts/build-manifest.js",
-    "test:e2e": "node scripts/e2e-test.js"
+    "check:release": "node scripts/release-check.js",
+    "test:unit": "node --test scripts/settings-test.js scripts/security-test.js scripts/quiz-engine-test.js",
+    "test:e2e": "node scripts/e2e-test.js",
+    "test:backup": "node scripts/backup-test.js"
   },
   "engines": {
     "node": ">=18.0.0"
@@ -15,13 +18,14 @@
     "cors": "^2.8.5",
     "express": "^4.19.2",
     "multer": "^1.4.5-lts.1",
-    "papaparse": "^5.4.1",
     "qrcode": "^1.5.4",
     "socket.io": "^4.7.5",
-    "web-push": "^3.6.7",
-    "xlsx": "^0.18.5"
+    "web-push": "^3.6.7"
   },
   "devDependencies": {
     "socket.io-client": "^4.8.4"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
   }
 }

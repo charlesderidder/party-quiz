@@ -100,7 +100,7 @@
       .map(
         q => `
       <div class="quiz-list-item ${q.id === activeQuizId ? 'active' : ''}" data-id="${escapeHtml(q.id)}">
-        <div style="font-weight:800;font-size:14px;">${escapeHtml(q.title)}</div>
+        <div style="font-weight:800;font-size:14px;" data-i18n-ignore>${escapeHtml(q.title)}</div>
         <div style="font-size:11.5px;color:var(--text-muted);">${(q.questions || []).length} vragen${
           latestState && latestState.quizId === q.id && latestState.phase !== 'lobby'
             ? ' • 🟢 Live'
@@ -360,7 +360,7 @@
   });
 
   // =========================================================================
-  // IMPORT (.xlsx / .csv / .json)
+  // JSON quiz import
   // =========================================================================
   document.getElementById('importForm').addEventListener('submit', async e => {
     e.preventDefault();
@@ -414,18 +414,27 @@
       showAlert('❌ Selecteer een back-upbestand.', true);
       return;
     }
-    const formData = new FormData();
-    formData.append('file', file);
+    const mode = document.getElementById('backupMode').value;
+    const previewData = new FormData();
+    previewData.append('file', file);
     try {
-      const result = await api('/api/backup/restore', { method: 'POST', body: formData });
+      const preview = await api('/api/backup/preview', { method: 'POST', body: previewData });
+      const previewEl = document.getElementById('backupPreview');
+      previewEl.style.display = 'block';
+      previewEl.textContent =
+        `Voorbeeld: ${preview.quizzesToImport} quizzen te importeren, ` +
+        `${preview.existingQuizzes} bestaande quizzen, ${preview.duplicates} dubbels, ` +
+        `${preview.conflicts} ID-conflicten.`;
+      if (mode === 'replace' && !confirm('Dit vervangt alle bestaande quizzen. Weet je het zeker?')) return;
+      if (!confirm(`Bevestig import in ${mode === 'merge' ? 'samenvoeg' : 'vervang'}-modus?`)) return;
+      const restoreData = new FormData();
+      restoreData.append('file', file);
+      restoreData.append('mode', mode);
+      const result = await api('/api/backup/restore', { method: 'POST', body: restoreData });
       e.target.reset();
-      if (draftQuiz) {
-        quizzes.push(...result.quizzes);
-        renderSidebar();
-      } else {
-        await loadQuizzes();
-      }
-      showAlert(`✅ ${result.imported} quizzen als nieuwe kopieën teruggezet.`);
+      await loadQuizzes();
+      previewEl.style.display = 'none';
+      showAlert(`✅ ${result.imported} quizzen geïmporteerd.`);
     } catch (err) {
       showAlert(`❌ Back-up terugzetten mislukt: ${err.message}`, true);
     }

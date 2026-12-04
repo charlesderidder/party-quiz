@@ -8,16 +8,17 @@
 </head>
 <body>
   <main class="glass-card" style="max-width:420px;margin:10vh auto;padding:32px;">
-    <h1>Beheerder aanmelden</h1>
-    <p>Spelers kunnen zonder beheerderswachtwoord <a href="/play">deelnemen</a>.</p>
+    <h1 data-i18n="adminTitle">Beheerder aanmelden</h1>
+    <p><span data-i18n="playerJoin">Spelers kunnen zonder beheerderswachtwoord deelnemen</span>.</p>
     <form id="loginForm">
-      <label for="password">Beheerderswachtwoord</label>
+      <label for="password" data-i18n="password">Beheerderswachtwoord</label>
       <input id="password" class="input-homey" type="password" autocomplete="current-password" required />
-      <button class="btn-homey btn-primary" type="submit">Aanmelden</button>
+      <button class="btn-homey btn-primary" type="submit" data-i18n="signIn">Aanmelden</button>
     </form>
     <p id="error" role="alert"></p>
-    <p>Stel het eerste wachtwoord in via de Homey-appinstellingen, of via de omgevingsvariabele bij zelfstandig gebruik.</p>
+    <p data-i18n="adminInfo">Stel het eerste wachtwoord in via de Homey-appinstellingen, of via de omgevingsvariabele bij zelfstandig gebruik.</p>
   </main>
+  <script src="/i18n.js"></script>
   <script>
     document.getElementById('loginForm').addEventListener('submit', async event => {
       event.preventDefault();

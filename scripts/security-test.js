@@ -47,6 +47,7 @@ test('quiz backup is private and restores complete quizzes as independent copies
   const upload = (data, cookie) => {
     const form = new FormData();
     form.append('file', new Blob([typeof data === 'string' ? data : JSON.stringify(data)], { type: 'application/json' }), 'backup.json');
+    form.append('mode', 'replace');
     return fetch(base + '/api/backup/restore', { method: 'POST', headers: cookie ? { Cookie: cookie } : {}, body: form });
   };
   assert.equal((await fetch(base + '/api/backup')).status, 401);
@@ -59,13 +60,15 @@ test('quiz backup is private and restores complete quizzes as independent copies
   const response = await fetch(base + '/api/backup', { headers: { Cookie: cookie } });
   assert.match(response.headers.get('content-disposition'), /attachment/);
   const backup = await response.json();
-  assert.deepEqual(backup, { format: 'party-quiz-backup', version: 1, quizzes: app.quizzes });
+  assert.equal(backup.format, 'party-quiz-backup');
+  assert.equal(backup.schemaVersion, 1);
+  assert.deepEqual(backup.quizzes, app.quizzes);
   const originals = JSON.parse(JSON.stringify(app.quizzes));
   app.quizzes = [...originals, { title: 'Ongeldig', questions: [{}] }];
   assert.equal((await fetch(base + '/api/backup', { headers: { Cookie: cookie } })).status, 422);
   app.quizzes = originals;
   assert.equal((await upload('{', cookie)).status, 400);
-  assert.equal((await upload({ ...backup, version: 2 }, cookie)).status, 400);
+  assert.equal((await upload({ ...backup, schemaVersion: 2 }, cookie)).status, 400);
   assert.equal((await upload({ ...backup, quizzes: [backup.quizzes[0], { title: 'Ongeldig', questions: [{}] }] }, cookie)).status, 400);
   assert.deepEqual(app.quizzes, originals);
   saveFails = true;
@@ -74,8 +77,7 @@ test('quiz backup is private and restores complete quizzes as independent copies
   saveFails = false;
   const restored = await (await upload(backup, cookie)).json();
   assert.equal(restored.imported, 2);
-  assert.equal(app.quizzes.length, 4);
-  assert.deepEqual(app.quizzes.slice(0, 2), originals);
+  assert.equal(app.quizzes.length, 2);
   for (let i = 0; i < originals.length; i++) {
     const copy = restored.quizzes[i];
     assert.notEqual(copy.id, originals[i].id);
@@ -120,6 +122,8 @@ test('beheer is afgeschermd voor web, sockets en Homey API', async t => {
   const values = {};
   const settings = { get: key => values[key], set: (key, value) => { values[key] = value; } };
   const app = new PartyQuizApp();
+  app.userdataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'party-quiz-security-test-'));
+  t.after(() => fs.rmSync(app.userdataDir, { recursive: true, force: true }));
   app.homey = { settings };
   app.log = () => {};
   app.adminSecurity = new AdminSecurity(settings);
@@ -162,7 +166,8 @@ test('beheer is afgeschermd voor web, sockets en Homey API', async t => {
   assert.equal((await request('/admin')).status, 302);
   for (const [path, options] of [
     ['/admin/index.html', {}], ['/settings/index.html', {}], ['/api/quizzes', {}],
-    ['/api/settings', {}], ['/api/flow/history', {}], ['/api/control/start', json({})],
+    ['/api/settings', {}], ['/api/settings/password', json({ newPassword: 'new-pass' })],
+    ['/api/flow/history', {}], ['/api/control/start', json({})],
     ['/api/push/test', json({})]
   ]) {
     const response = await request(path, options);
@@ -212,7 +217,10 @@ test('beheer is afgeschermd voor web, sockets en Homey API', async t => {
   const pushRequest = secret => json({ playerId: player.player.id, playerSecret: secret });
   assert.equal((await request('/api/push/player-test', pushRequest('incorrect'))).status, 401);
   assert.equal((await request('/api/push/player-test', pushRequest(player.playerSecret))).status, 400);
-  const sub = { endpoint: 'https://fcm.googleapis.com/fcm/send/test' };
+  const sub = {
+    endpoint: 'https://fcm.googleapis.com/fcm/send/test',
+    keys: { auth: 'test-auth', p256dh: 'test-p256dh' }
+  };
   assert.equal((await request('/api/push/subscribe', json({ playerId: player.player.id, playerSecret: player.playerSecret, subscription: sub }))).status, 200);
   assert.equal((await request('/api/push/player-test', pushRequest(player.playerSecret))).status, 200);
   assert.deepEqual(pushCalls[0], { id: player.player.id, options: { realtime: false } });
@@ -266,8 +274,7 @@ test('beheer is afgeschermd voor web, sockets en Homey API', async t => {
   assert.equal((await request('/api/player/reset', json({ playerId: offlineReset.player.id, playerSecret: offlineReset.playerSecret }))).status, 200);
   assert.equal((await emit(playerSocket, 'player_join', { name: 'Offline reset', playerId: offlineReset.player.id, playerSecret: offlineReset.playerSecret })).code, 'player_removed');
 
-  await assert.rejects(homeyApi.getAdminData({ homey: { app }, body: {} }), /wachtwoord/);
-  assert.equal((await homeyApi.getAdminData({ homey: { app }, body: { adminPassword: 'initial-password' } })).quizzes.length, 1);
+  assert.equal((await homeyApi.getAdminData({ homey: { app } })).quizzes.length, 1);
   const changed = await request('/api/settings/password', { ...json({ newPassword: 'replacement-password' }), headers: { 'Content-Type': 'application/json', Cookie: cookie } });
   assert.equal(changed.status, 200);
   assert.equal((await request('/api/quizzes', { headers: { Cookie: cookie } })).status, 401);
@@ -292,12 +299,17 @@ test('eerste Homey-wachtwoord en mislukte inlogpogingen', async () => {
   const values = {};
   const security = new AdminSecurity({ get: key => values[key], set: (key, value) => { values[key] = value; } });
   const homey = { app: { adminSecurity: security } };
-  await assert.rejects(homeyApi.setAdminPassword({ homey, body: { newPassword: 'short' } }), /12/);
-  await homeyApi.setAdminPassword({ homey, body: { newPassword: 'first-password' } });
-  await assert.rejects(homeyApi.setAdminPassword({ homey, body: { newPassword: 'other-password' } }), /wachtwoord/);
+  await assert.rejects(homeyApi.setAdminPassword({ homey, body: { newPassword: '12345' } }), /6 tot 256/);
+  await homeyApi.setAdminPassword({ homey, body: { newPassword: '123456' } });
+  assert.equal(security.verify('123456'), true);
+  await homeyApi.setAdminPassword({ homey, body: { newPassword: 'other-password' } });
+  assert.equal(security.verify('123456'), false);
+  assert.equal(security.verify('other-password'), true);
   for (let i = 0; i < 5; i++) assert.equal(security.authenticate('wrong', 'test'), false);
-  assert.equal(security.authenticate('first-password', 'test'), false);
-  assert.equal(security.authenticate('first-password', 'other'), true);
+  assert.equal(security.authenticate('other-password', 'test'), false);
+  assert.equal(security.authenticate('other-password', 'other'), true);
+  security.setPassword('replacement-password');
+  assert.equal(security.authenticate('replacement-password', 'test'), true);
 });
 
 test('push subscriptions remain intact when bulk removal cannot be persisted', () => {

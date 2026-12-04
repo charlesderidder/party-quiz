@@ -1,0 +1,37 @@
+name: Homey release preflight
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release-preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Homey manifest
+        run: npm run build:manifest
+
+      - name: Check Homey release requirements
+        run: npm run check:release
+
+      - name: Run unit tests
+        run: npm run test:unit
+
+      - name: Run backup and import tests
+        run: npm run test:backup

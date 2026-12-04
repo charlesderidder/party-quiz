@@ -2,6 +2,7 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
@@ -64,6 +65,12 @@ function createSettingsPage({ standalone = false, failSettings = false } = {}) {
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
+function createTempUserdata(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'party-quiz-settings-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+
 test('new Homey flow cards register and use player context and quiz completion', async t => {
   const app = new PartyQuizApp();
   const triggers = new Map();
@@ -107,10 +114,9 @@ test('Homey settings view becomes ready and uses its API for loading and saving'
   const page = createSettingsPage();
   assert.equal(page.calls.length, 0);
   page.context.onHomeyReady(page.homey);
-  page.element('inputCurrentPassword').value = 'a secure password';
-  page.element('btnUnlock').listeners.click();
   await flush();
   assert.equal(page.calls[0], 'ready');
+  assert.ok(page.calls.some(call => Array.isArray(call) && call[1] === '/settings/access'));
   assert.equal(page.element('selectDefaultQuiz').value, 'two');
   assert.equal(page.element('inputPublicUrl').value, 'https://quiz.example');
   page.element('selectDefaultQuiz').value = 'one';
@@ -122,16 +128,27 @@ test('Homey settings view becomes ready and uses its API for loading and saving'
   await page.element('btnRegenKeys').listeners.click();
   assert.ok(page.calls.some(call => Array.isArray(call) && call[1] === '/settings/push/regenerate'));
   page.element('linkAdmin').listeners.click({ preventDefault() {} });
-  assert.ok(page.calls.some(call => Array.isArray(call) && call[1] === 'https://quiz.example/admin'));
+  assert.ok(page.calls.some(call => Array.isArray(call) && call[1] === 'http://192.0.2.1:3456/admin'));
 });
 
 test('Homey API failures are displayed rather than using the standalone API', async () => {
   const page = createSettingsPage({ failSettings: true });
   page.context.onHomeyReady(page.homey);
-  page.element('btnUnlock').listeners.click();
   await flush();
   assert.match(page.element('settingsSavedMsg').textContent, /Homey niet bereikbaar/);
   assert.ok(!page.calls.some(call => Array.isArray(call) && call[1].startsWith('/api/')));
+});
+
+test('Homey password can be replaced using only the new password field', async () => {
+  const page = createSettingsPage();
+  page.context.onHomeyReady(page.homey);
+  await flush();
+  page.element('inputNewPassword').value = 'new-password';
+  await page.element('btnPassword').listeners.click();
+  const request = page.calls.find(call => Array.isArray(call) && call[1] === '/settings/password');
+  assert.equal(request[2].newPassword, 'new-password');
+  assert.deepEqual(Object.keys(request[2]), ['newPassword']);
+  assert.equal(page.element('passwordMessage').textContent, 'Wachtwoord opgeslagen.');
 });
 
 test('standalone settings use the existing web API', async () => {
@@ -145,7 +162,6 @@ test('standalone settings use the existing web API', async () => {
 test('Homey API uses app settings and push operations', async () => {
   let saved;
   const app = {
-    adminSecurity: { authenticate: password => password === 'a secure password' },
     quizzes: [],
     getAppSettings: () => ({ serverConfig: { defaultQuizId: 'two' } }),
     _saveServerConfig: body => { saved = body; return body; },
@@ -153,22 +169,62 @@ test('Homey API uses app settings and push operations', async () => {
     pushManager: { regenerateVapidKeys: () => 'new-public-key' }
   };
   const homey = { app };
-  const credentials = { adminPassword: 'a secure password' };
-  assert.equal((await api.getAdminData({ homey, body: credentials })).settings.serverConfig.defaultQuizId, 'two');
-  await assert.rejects(api.getAdminData({ homey, body: {} }), /wachtwoord/);
-  await api.saveSettings({ homey, body: { ...credentials, defaultQuizId: 'one' } });
+  assert.equal((await api.getAdminData({ homey })).settings.serverConfig.defaultQuizId, 'two');
+  await api.saveSettings({ homey, body: { defaultQuizId: 'one' } });
   assert.equal(saved.defaultQuizId, 'one');
-  assert.equal((await api.testPush({ homey, body: { ...credentials, message: 'test' } })).result.message, 'test');
-  assert.equal((await api.regenerateVapid({ homey, body: credentials })).publicKey, 'new-public-key');
+  assert.equal((await api.testPush({ homey, body: { message: 'test' } })).result.message, 'test');
+  assert.equal((await api.regenerateVapid({ homey })).publicKey, 'new-public-key');
 });
 
-test('configured default quiz survives loading server settings', () => {
+test('configured default quiz survives loading server settings', t => {
   const app = new PartyQuizApp();
-  let stored = { defaultQuizId: 'two' };
-  app.homey = { settings: { get: () => stored, set: (key, value) => { stored = value; } } };
+  app.userdataDir = createTempUserdata(t);
+  const stored = { serverConfig: { defaultQuizId: 'two' } };
+  app.homey = { settings: {
+    get: key => stored[key],
+    set: (key, value) => { stored[key] = value; }
+  } };
+  app.log = () => {};
   const config = app._loadServerConfig();
   assert.equal(config.defaultQuizId, 'two');
-  assert.equal(stored.defaultQuizId, 'two');
+  assert.equal(stored.serverConfig.defaultQuizId, 'two');
+});
+
+test('server settings survive a Homey settings reset after an app update', t => {
+  const userdataDir = createTempUserdata(t);
+  const createApp = settings => {
+    const app = new PartyQuizApp();
+    app.userdataDir = userdataDir;
+    app.quizzes = [{ id: 'quiz', title: 'Quiz' }];
+    app.homey = { settings: {
+        get: key => settings[key],
+        set: (key, value) => { settings[key] = value; }
+    } };
+    app.log = () => {};
+    app.serverConfig = app._loadServerConfig();
+    return app;
+  };
+
+  const app = createApp({
+    serverConfig: {
+      publicBaseUrl: 'https://quiz.example',
+      serverPort: 3456,
+      soundEnabled: true,
+      vapidSubject: 'mailto:partyquiz@homey.local',
+      defaultQuizId: 'quiz'
+    },
+    vapidSubject: 'mailto:contact@example.com'
+  });
+  assert.equal(app.serverConfig.vapidSubject, 'mailto:contact@example.com');
+  app._saveServerConfig({
+    publicBaseUrl: 'https://quiz.example',
+    vapidSubject: 'mailto:contact@example.com'
+  });
+
+  const updatedApp = createApp({});
+  assert.equal(updatedApp.serverConfig.publicBaseUrl, 'https://quiz.example');
+  assert.equal(updatedApp.serverConfig.vapidSubject, 'mailto:contact@example.com');
+  assert.equal(updatedApp.homey.settings.get('vapidSubject'), 'mailto:contact@example.com');
 });
 
 test('configured default quiz is selected when the app starts', async () => {
@@ -188,8 +244,59 @@ test('configured default quiz is selected when the app starts', async () => {
   assert.equal(app.quizEngine.activeQuiz.id, 'two');
 });
 
-test('saving the default selects it in the lobby without interrupting an active quiz', () => {
+test('English sample quiz is the fallback unless a default is configured', () => {
   const app = new PartyQuizApp();
+  app.quizzes = [
+    { id: 'quiz_homey_smarthome', title: 'Nederlandse quiz' },
+    { id: 'quiz_homey_smarthome_en', language: 'en', title: 'English quiz' },
+    { id: 'custom', title: 'Custom quiz' }
+  ];
+  app.serverConfig = { defaultQuizId: '' };
+  assert.equal(app._getInitialQuiz().id, 'quiz_homey_smarthome_en');
+
+  app.serverConfig.defaultQuizId = 'custom';
+  assert.equal(app._getInitialQuiz().id, 'custom');
+});
+
+test('Dutch sample quizzes are removed from persisted quizzes while English and custom quizzes remain', t => {
+  for (const storageType of ['userdata', 'homey-settings']) {
+    const userdataDir = createTempUserdata(t);
+    const filePath = path.join(userdataDir, 'quizzes.json');
+    const sourceQuizzes = [
+      { id: 'quiz_homey_smarthome', title: 'Nederlandse Homey Quiz' },
+      { id: 'quiz_homey_smarthome_en', language: 'en', title: 'Smart Home Party Quiz' },
+      { id: 'quiz_nl_pubquiz', title: 'Nederlandse Pubquiz' },
+      { id: 'quiz_en_pubquiz', language: 'en', title: 'English Pub Quiz' },
+      { id: 'my_custom_quiz', title: 'Eigen quiz' }
+    ];
+    const values = {};
+    if (storageType === 'userdata') {
+      fs.writeFileSync(filePath, JSON.stringify(sourceQuizzes), 'utf8');
+    } else {
+      values.quizzes = sourceQuizzes;
+    }
+
+    const app = new PartyQuizApp();
+    app.userdataDir = userdataDir;
+    app.quizzesFilePath = filePath;
+    app.homey = { settings: {
+      get: key => values[key],
+      set: (key, value) => { values[key] = value; }
+    } };
+    app.log = () => {};
+
+    const quizzes = app._loadQuizzes();
+    assert.deepEqual(quizzes.map(quiz => quiz.id), [
+      'quiz_homey_smarthome_en', 'quiz_en_pubquiz', 'my_custom_quiz'
+    ]);
+    assert.deepEqual(values.quizzes, quizzes);
+    assert.deepEqual(JSON.parse(fs.readFileSync(filePath, 'utf8')), quizzes);
+  }
+});
+
+test('saving the default selects it in the lobby without interrupting an active quiz', t => {
+  const app = new PartyQuizApp();
+  app.userdataDir = createTempUserdata(t);
   const values = {};
   app.homey = { settings: { set: (key, value) => { values[key] = value; } } };
   app.serverConfig = { defaultQuizId: 'one' };

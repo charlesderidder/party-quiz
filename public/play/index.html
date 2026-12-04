@@ -50,6 +50,33 @@
       gap: 10px;
     }
 
+    .push-status-banner {
+      display: none;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px 14px;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      border-radius: 16px;
+      background: rgba(244, 63, 94, 0.10);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .push-status-banner.visible {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .push-status-banner button {
+      flex: 0 0 auto;
+      margin: -4px -4px -4px 0;
+    }
+
     .player-identity {
       display: flex;
       align-items: center;
@@ -230,6 +257,11 @@
       </div>
     </header>
 
+    <div id="pushStatusBanner" class="push-status-banner" role="alert" hidden>
+      <span id="pushStatusBannerText"></span>
+      <button id="btnDismissPushStatus" type="button" class="btn-homey btn-sm" aria-label="Melding sluiten">✕</button>
+    </div>
+
     <div id="resetConfirm" class="glass-card" role="alert" hidden style="padding: 16px;">
       <p>Je sessie wordt beëindigd en je profiel gewist op alle open tabbladen. Je score blijft op het scorebord staan en kan niet meer worden hersteld.</p>
       <p id="resetError" role="alert" hidden style="color: var(--homey-rose); margin-top: 8px;"></p>
@@ -363,5 +395,6 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="/play/play.js"></script>
+  <script src="/i18n.js"></script>
 </body>
 </html>

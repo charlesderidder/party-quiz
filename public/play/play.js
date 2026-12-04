@@ -163,6 +163,7 @@
         statusEl.textContent = permission === 'denied'
           ? '🔕 Push geweigerd; wijzig de toestemming in je browser'
           : '🔕 Push niet toegestaan';
+        showPushStatus(statusEl.textContent, permission === 'denied');
         return false;
       }
 
@@ -217,12 +218,28 @@
 
       if (!hasJoinedSession || profile.playerId !== playerId) return false;
       statusEl.textContent = '🔔 Web Push geactiveerd';
+      hidePushStatus();
       return true;
     } catch (err) {
       console.warn('Web Push niet beschikbaar:', err);
-      statusEl.textContent = `🔔 Web Push mislukt: ${err.message}`;
+      const message = `🔔 Web Push mislukt: ${err.message}`;
+      statusEl.textContent = message;
+      showPushStatus(message, true);
       return false;
     }
+  }
+
+  function showPushStatus(message, visible = true) {
+    const banner = document.getElementById('pushStatusBanner');
+    const text = document.getElementById('pushStatusBannerText');
+    if (!banner || !text) return;
+    text.textContent = message || '';
+    banner.hidden = !visible;
+    banner.classList.toggle('visible', visible);
+  }
+
+  function hidePushStatus() {
+    showPushStatus('', false);
   }
 
   function showInAppPushBanner(title, body) {
@@ -305,7 +322,9 @@
     const av = document.getElementById('headerAvatar');
     av.textContent = profile.avatar || '🎉';
     av.style.background = profile.color || '#00A4E8';
-    document.getElementById('headerPlayerName').textContent = profile.name || 'Speler';
+    const playerName = document.getElementById('headerPlayerName');
+    playerName.dataset.i18nIgnore = '';
+    playerName.textContent = profile.name || 'Speler';
 
     if (me) {
       const rankEl = document.getElementById('headerRankBadge');
@@ -335,8 +354,9 @@
     }
 
     if (state.phase === 'lobby') {
-      document.getElementById('lobbyQuizNameText').textContent =
-        state.quizTitle || 'Party Quiz';
+      const quizName = document.getElementById('lobbyQuizNameText');
+      quizName.dataset.i18nIgnore = '';
+      quizName.textContent = state.quizTitle || 'Party Quiz';
       showScreen('screenLobbyWait');
       return;
     }
@@ -365,7 +385,9 @@
     }/${state.totalQuestions}`;
     document.getElementById('playAvailablePoints').textContent = state.currentAvailablePoints;
     document.getElementById('playRemainingSec').textContent = state.remainingSeconds;
-    document.getElementById('playQuestionText').textContent = q.question;
+    const questionText = document.getElementById('playQuestionText');
+    questionText.dataset.i18nIgnore = '';
+    questionText.textContent = q.question;
 
     const alreadyAnswered = (me && me.hasAnswered) || mySelectedAnswer !== null;
     const grid = document.getElementById('playButtonsGrid');
@@ -384,7 +406,7 @@
           data-idx="${idx}"
         >
           <span class="answer-shape">${SHAPES[idx]}</span>
-          <span style="line-height: 1.25;">${escapeHtml(opt)}</span>
+          <span style="line-height: 1.25;" data-i18n-ignore>${escapeHtml(opt)}</span>
         </button>
       `;
       })
@@ -501,7 +523,7 @@
         (p, idx) => `
       <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;">
         <span style="font-weight:${p.id === profile.playerId ? '900' : '600'}">
-          ${medals[idx] || idx + 1} ${escapeHtml(p.avatar || '🎉')} ${escapeHtml(p.name)} ${
+          ${medals[idx] || idx + 1} ${escapeHtml(p.avatar || '🎉')} <span data-i18n-ignore>${escapeHtml(p.name)}</span> ${
             p.id === profile.playerId ? '(Jij)' : ''
           }
         </span>
@@ -514,7 +536,7 @@
       .map(p => `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0;">
           <span style="min-width:0;overflow-wrap:anywhere;font-weight:${p.id === profile.playerId ? '900' : '600'}">
-            #${p.position} ${escapeHtml(p.avatar || '🎉')} ${escapeHtml(p.name)} ${p.id === profile.playerId ? '(Jij)' : ''}
+            #${p.position} ${escapeHtml(p.avatar || '🎉')} <span data-i18n-ignore>${escapeHtml(p.name)}</span> ${p.id === profile.playerId ? '(Jij)' : ''}
           </span>
           <span style="flex-shrink:0;font-weight:800;color:var(--homey-blue);">${p.score} pt</span>
         </div>
@@ -588,6 +610,7 @@
     document.getElementById('headerAvatar').textContent = profile.avatar;
     document.getElementById('headerAvatar').style.background = profile.color;
     document.getElementById('headerPushStatus').textContent = 'Kies je naam om mee te doen';
+    hidePushStatus();
     document.getElementById('headerRankBadge').style.display = 'none';
     document.getElementById('headerScoreBadge').style.display = 'none';
     initJoinForm();
@@ -636,6 +659,8 @@
       ? 'Je gaf als eerste het juiste antwoord.'
       : 'Je gaf als eerste het juiste antwoord. Controleer het geluid van je telefoon.');
   });
+
+  document.getElementById('btnDismissPushStatus').addEventListener('click', hidePushStatus);
 
   document.getElementById('btnJoinGame').addEventListener('click', () => {
     enablePlayerAudio();
