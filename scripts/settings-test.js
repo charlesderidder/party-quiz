@@ -75,7 +75,9 @@ test('new Homey flow cards register and use player context and quiz completion',
   const app = new PartyQuizApp();
   const triggers = new Map();
   const conditions = new Map();
+  const actions = new Map();
   const fired = [];
+  const timelineMessages = [];
   const card = () => ({
     registerRunListener(listener) { this.run = listener; },
     registerArgumentAutocompleteListener(name, listener) { this.autocomplete = listener; },
@@ -84,7 +86,9 @@ test('new Homey flow cards register and use player context and quiz completion',
   app.homey = { flow: {
     getTriggerCard(id) { const result = card(); triggers.set(id, result); return result; },
     getConditionCard(id) { const result = card(); conditions.set(id, result); return result; },
-    getActionCard() { return card(); }
+    getActionCard(id) { const result = card(); actions.set(id, result); return result; }
+  }, notifications: {
+    async createNotification(notification) { timelineMessages.push(notification); }
   } };
   app.log = () => {};
   app.triggerCards = {};
@@ -108,6 +112,13 @@ test('new Homey flow cards register and use player context and quiz completion',
   app.quizEngine.nextStep();
   assert.equal(fired.length, beforeFinish + 2);
   assert.deepEqual(fired[fired.length - 1], { tokens: { quiz_naam: 'Testquiz' }, state: {} });
+
+  assert.equal(await actions.get('send_timeline_message').run({ bericht: 'De quiz begint nu!' }), true);
+  assert.deepEqual(timelineMessages, [{ excerpt: 'De quiz begint nu!' }]);
+  await assert.rejects(
+    actions.get('send_timeline_message').run({ bericht: '   ' }),
+    /mag niet leeg zijn/
+  );
 });
 
 test('Homey settings view becomes ready and uses its API for loading and saving', async () => {

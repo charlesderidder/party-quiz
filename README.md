@@ -4,7 +4,7 @@ Een complete, productieklare **interactieve groepsquiz** als Homey-app (SDK v3),
 **Homey Self-Hosted Server (SHS)** op Proxmox / Linux / Docker / Synology.
 
 Vier interfaces, realtime Socket.io, Web Push (VAPID) en
-24 Homey Flow-kaarten (11 ALS · 8 EN · 5 DAN).
+25 Homey Flow-kaarten (11 ALS · 8 EN · 6 DAN).
 
 ---
 
@@ -42,12 +42,13 @@ homey-party-quiz/
 │       │   ├── is_player_in_top3.json
 │       │   ├── is_player_outside_top3.json
 │       │   └── is_player_first.json
-│       └── actions/                  # 5 DAN-kaarten
+│       └── actions/                  # 6 DAN-kaarten
 │           ├── start_quiz.json
 │           ├── next_question.json
 │           ├── give_bonus_points.json
 │           ├── send_push_all.json
-│           └── send_push_player.json
+│           ├── send_push_player.json
+│           └── send_timeline_message.json
 ├── lib/
 │   ├── QuizEngine.js                 # State machine, puntentelling, ranking, Flow-triggers
 │   ├── PushManager.js                # VAPID-keys in Homey.settings + Web Push verzenden
@@ -264,7 +265,7 @@ en `/play` (teller + decaying gauge).
 
 ---
 
-## 7. Flow-kaarten (24)
+## 7. Flow-kaarten (25)
 
 **ALS (11)** — alle speler-triggers leveren `[speler_naam]`, `[score]`, `[positie]`,
 `[vorige_positie]`, `[quiz_naam]`; vraag-triggers `[vraag_tekst]`, `[vraag_nummer]`.
@@ -291,10 +292,11 @@ en `/play` (teller + decaying gauge).
 `is_last_answer_missing` controleert de huidige of laatst afgesloten vraag en is in de lobby
 onwaar. Kies een speler of gebruik een spelergebonden ALS-kaart als trigger-context.
 
-**DAN (5)**:
+**DAN (6)**:
 
 `start_quiz` (dropdown met quizzen) · `next_question` · `give_bonus_points` (speler + aantal) ·
-`send_push_all` (tekst) · `send_push_player` (speler + tekst)
+`send_push_all` (tekst) · `send_push_player` (speler + tekst) ·
+`send_timeline_message` (bericht op de Homey-tijdlijn)
 
 ### Voorbeeldflow
 > **ALS** een speler in de top 3 zit → **EN** speler is niet de winnaar → **DAN** zet lampen groen
