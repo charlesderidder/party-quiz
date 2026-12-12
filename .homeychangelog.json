@@ -2,5 +2,8 @@
   "1.0.0": {
     "en": "First release of the new Party Quiz app.",
     "nl": "Eerste release van de nieuwe Party Quiz-app."
+  },
+  "1.0.1": {
+    "en": "Small bugfixes and link added to Homey community"
   }
 }
