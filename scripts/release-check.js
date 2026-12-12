@@ -85,7 +85,8 @@ if (manifest) {
 
   const manifestKeys = [
     'id', 'version', 'compatibility', 'sdk', 'platforms', 'name', 'description',
-    'category', 'brandColor', 'permissions', 'images', 'author', 'bugs', 'source'
+    'category', 'brandColor', 'permissions', 'images', 'author', 'bugs',
+    'homeyCommunityTopicId', 'source'
   ];
   for (const key of manifestKeys) {
     check(

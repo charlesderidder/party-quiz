@@ -30,6 +30,7 @@
   "bugs": {
     "url": "https://github.com/charlesderidder/party-quiz/issues"
   },
+  "homeyCommunityTopicId": 163413,
   "source": "https://github.com/charlesderidder/party-quiz",
   "api": {
     "getAdminData": {
