@@ -6,6 +6,7 @@
   let lastPhase = null;
   let soundEnabled = true;
   let audioCtx = null;
+  let actionPending = false;
 
   const SHAPES = ['▲', '◆', '●', '■'];
 
@@ -68,6 +69,7 @@
     try {
       const res = await fetch('/api/state');
       const data = await res.json();
+      applySoundSetting(data);
       populateQuizDropdown(data.quizzes || [], data.quizId);
       if (!currentState) renderState(data);
       await refreshQrCode(data.playUrl);
@@ -111,6 +113,7 @@
   // =========================================================================
   function renderState(state) {
     if (!state) return;
+    applySoundSetting(state);
     currentState = state;
     document.body.classList.toggle('lobby-active', state.phase === 'lobby');
 
@@ -414,12 +417,25 @@
   function adminAction(event, payload) {
     const status = document.getElementById('hostStatus');
     status.hidden = false;
+    if (actionPending) {
+      status.textContent = 'Wacht tot de vorige actie is voltooid.';
+      return;
+    }
     if (!socket.connected) {
       status.textContent = 'Geen verbinding met de quizserver. Start de app en laad de pagina opnieuw.';
       return;
     }
+    actionPending = true;
     status.textContent = 'Bezig...';
-    socket.timeout(10000).emit(event, payload, (err, result) => {
+    const guardedPayload = {
+      ...(payload || {}),
+      expectedStateRevision: currentState && currentState.stateRevision
+    };
+    socket.timeout(10000).emit(event, guardedPayload, (err, result) => {
+      actionPending = false;
+      if (result && result.state) {
+        renderState(result.state);
+      }
       if (err || !result || result.success === false) {
         status.textContent = (result && result.error) || 'Beheeractie mislukt. Controleer de verbinding en probeer opnieuw.';
       } else if (event === 'host_clear_players') {
@@ -479,8 +495,37 @@
   document.getElementById('btnToggleSound').addEventListener('click', e => {
     soundEnabled = !soundEnabled;
     if (soundEnabled) ensureAudio();
-    e.currentTarget.textContent = soundEnabled ? '🔊 Geluid Aan' : '🔇 Geluid Uit';
+    updateSoundButton();
+    fetch('/api/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ soundEnabled })
+    }).then(async res => {
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error((data && data.error) || `HTTP ${res.status}`);
+      }
+    }).catch(err => {
+      soundEnabled = !soundEnabled;
+      updateSoundButton();
+      const status = document.getElementById('hostStatus');
+      status.hidden = false;
+      status.textContent = `Geluid opslaan mislukt: ${err.message}`;
+    });
   });
+
+  function applySoundSetting(state) {
+    const cfg = state && state.serverConfig;
+    if (cfg && typeof cfg.soundEnabled === 'boolean') {
+      soundEnabled = cfg.soundEnabled;
+      updateSoundButton();
+    }
+  }
+
+  function updateSoundButton() {
+    const button = document.getElementById('btnToggleSound');
+    if (button) button.textContent = soundEnabled ? '🔊 Geluid Aan' : '🔇 Geluid Uit';
+  }
 
   document.getElementById('btnToggleTheme').addEventListener('click', () => {
     document.body.classList.toggle('theme-dark');

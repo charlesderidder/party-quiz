@@ -1,10 +1,10 @@
 {
   "title": {
-    "nl": "Speler !{{staat|staat niet}} op de 1e plek",
+    "nl": "Speler !{{staat|staat niet}} op de eerste plaats",
     "en": "Player !{{is|is not}} in 1st place"
   },
   "titleFormatted": {
-    "nl": "Speler [[player]] !{{staat|staat niet}} op de 1e plek",
+    "nl": "Speler [[player]] !{{staat|staat niet}} op de eerste plaats",
     "en": "Player [[player]] !{{is|is not}} in 1st place"
   },
   "args": [

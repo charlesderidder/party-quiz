@@ -1,13 +1,13 @@
 {
   "title": {
-    "nl": "Een speler een fout antwoord heeft gegeven",
+    "nl": "Een speler heeft onjuist geantwoord",
     "en": "A player answered incorrectly"
   },
   "tokens": [
     {
       "name": "speler_naam",
       "type": "string",
-      "title": { "nl": "Speler naam", "en": "Player name" },
+      "title": { "nl": "Spelersnaam", "en": "Player name" },
       "example": "Daan"
     },
     {
@@ -31,7 +31,7 @@
     {
       "name": "quiz_naam",
       "type": "string",
-      "title": { "nl": "Quiz naam", "en": "Quiz name" },
+      "title": { "nl": "Quiznaam", "en": "Quiz name" },
       "example": "Vrijdagmiddag Borrel Quiz"
     }
   ]

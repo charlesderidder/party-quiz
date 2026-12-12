@@ -1,13 +1,13 @@
 {
   "title": {
-    "nl": "Een speler buiten de top 3 valt",
+    "nl": "Een speler valt buiten de top 3",
     "en": "A player falls outside the top 3"
   },
   "tokens": [
     {
       "name": "speler_naam",
       "type": "string",
-      "title": { "nl": "Speler naam", "en": "Player name" },
+      "title": { "nl": "Spelersnaam", "en": "Player name" },
       "example": "Daan"
     },
     {
@@ -31,7 +31,7 @@
     {
       "name": "quiz_naam",
       "type": "string",
-      "title": { "nl": "Quiz naam", "en": "Quiz name" },
+      "title": { "nl": "Quiznaam", "en": "Quiz name" },
       "example": "Vrijdagmiddag Borrel Quiz"
     }
   ]

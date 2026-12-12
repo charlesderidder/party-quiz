@@ -1,17 +1,17 @@
 {
   "title": {
-    "nl": "Een speler in de top 3 zit",
+    "nl": "Een speler komt in de top 3",
     "en": "A player is in the top 3"
   },
   "hint": {
-    "nl": "Triggert wanneer een speler de top 3 binnenkomt of erin staat na een ronde.",
+    "nl": "Activeert wanneer een speler na een ronde in de top 3 komt of blijft.",
     "en": "Triggers when a player enters or is in the top 3 after a round."
   },
   "tokens": [
     {
       "name": "speler_naam",
       "type": "string",
-      "title": { "nl": "Speler naam", "en": "Player name" },
+      "title": { "nl": "Spelersnaam", "en": "Player name" },
       "example": "Sophie"
     },
     {
@@ -35,7 +35,7 @@
     {
       "name": "quiz_naam",
       "type": "string",
-      "title": { "nl": "Quiz naam", "en": "Quiz name" },
+      "title": { "nl": "Quiznaam", "en": "Quiz name" },
       "example": "Vrijdagmiddag Borrel Quiz"
     }
   ]

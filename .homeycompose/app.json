@@ -14,10 +14,7 @@
     "nl": "Breng de quizavond naar je woonkamer.",
     "en": "Bring quiz night to your living room."
   },
-  "category": [
-    "tools",
-    "lights"
-  ],
+  "category": "tools",
   "brandColor": "#00A4E8",
   "permissions": [],
   "images": {

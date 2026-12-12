@@ -1,10 +1,10 @@
 {
   "title": {
-    "nl": "Verstuur web-push notificatie naar een speler",
+    "nl": "Stuur een webpushmelding naar een speler",
     "en": "Send web-push notification to a player"
   },
   "titleFormatted": {
-    "nl": "Verstuur web-push notificatie naar [[speler]] met de tekst [[tekst]]",
+    "nl": "Stuur een webpushmelding naar [[speler]] met de tekst [[tekst]]",
     "en": "Send web-push notification to [[speler]] with text [[tekst]]"
   },
   "args": [
@@ -28,7 +28,7 @@
         "en": "Message text"
       },
       "placeholder": {
-        "nl": "Bijv. Goed bezig, je staat bovenaan!",
+        "nl": "Bijvoorbeeld: goed bezig, je staat bovenaan!",
         "en": "E.g. Great job, you are in the lead!"
       }
     }

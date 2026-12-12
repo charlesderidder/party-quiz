@@ -36,6 +36,7 @@ class PartyQuizApp extends Homey.App {
     this.serverConfig = this._loadServerConfig();
     this.adminSecurity = new AdminSecurity(this.homey.settings);
     this.playerSecrets = new Map();
+    this.playerSessions = this._loadPlayerSessions();
     this.removedPlayerIds = new Set();
     this.playerPushTests = new Map();
     if (!this.adminSecurity.isConfigured() && process.env.PARTY_QUIZ_ADMIN_PASSWORD) {
@@ -67,7 +68,7 @@ class PartyQuizApp extends Homey.App {
       log: (...args) => this.log(...args),
       onStateChange: state => {
         if (this.io) {
-          this.io.emit('quiz_state', state);
+          this.io.emit('quiz_state', this._getPublicSocketState(state));
         }
       },
       onFlowTrigger: (triggerId, tokens, state, logEntry) => {
@@ -104,15 +105,16 @@ class PartyQuizApp extends Homey.App {
     this._registerFlowCards();
 
     // 5. Start Express + Socket.io Server
-    await this._startWebServer();
+    await this._startWebServer({ port: this.getRuntimeServerPort() });
   }
 
   _resolveUserdataDir() {
     // On Homey Self-Hosted Server / Homey Pro, /userdata is persistent
     const candidates = [
+      process.env.PARTY_QUIZ_USERDATA_DIR,
       '/userdata',
       path.join(__dirname, 'userdata')
-    ];
+    ].filter(Boolean);
     for (const dir of candidates) {
       try {
         if (!fs.existsSync(dir)) {
@@ -121,6 +123,9 @@ class PartyQuizApp extends Homey.App {
         fs.accessSync(dir, fs.constants.W_OK);
         return dir;
       } catch (e) {
+        if (dir === process.env.PARTY_QUIZ_USERDATA_DIR) {
+          throw new Error(`Geconfigureerde userdata-map is niet schrijfbaar: ${dir}`);
+        }
         // Try next candidate
       }
     }
@@ -128,36 +133,25 @@ class PartyQuizApp extends Homey.App {
   }
 
   _loadQuizzes() {
-    // Prefer Homey.settings or /userdata/quizzes.json
+    const fromSettings = this.homey.settings.get('quizzes');
+    if (Array.isArray(fromSettings)) {
+      const quizzes = this._removeDutchSampleQuizzes(fromSettings);
+      this._saveQuizzes(quizzes);
+      return quizzes;
+    }
+
     try {
       if (fs.existsSync(this.quizzesFilePath)) {
         const raw = fs.readFileSync(this.quizzesFilePath, 'utf8');
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed)) {
           const quizzes = this._removeDutchSampleQuizzes(parsed);
-          if (quizzes.length > 0) {
-            if (quizzes.length !== parsed.length) {
-              this._saveQuizzes(quizzes);
-            } else {
-              this.homey.settings.set('quizzes', quizzes);
-            }
-            return quizzes;
-          }
+          this._saveQuizzes(quizzes);
+          return quizzes;
         }
       }
     } catch (err) {
       this.log('[Storage] Fout bij lezen quizzes.json:', err.message);
-    }
-
-    const fromSettings = this.homey.settings.get('quizzes');
-    if (Array.isArray(fromSettings) && fromSettings.length > 0) {
-      const quizzes = this._removeDutchSampleQuizzes(fromSettings);
-      if (quizzes.length > 0) {
-        if (quizzes.length !== fromSettings.length) {
-          this._saveQuizzes(quizzes);
-        }
-        return quizzes;
-      }
     }
 
     // Fallback bundled starter quiz
@@ -179,47 +173,90 @@ class PartyQuizApp extends Homey.App {
     return filtered;
   }
 
-  _saveQuizzes(quizzesArray, { requireFile = false } = {}) {
-    if (requireFile) {
-      const tempPath = `${this.quizzesFilePath}.${crypto.randomUUID()}.tmp`;
-      let tempCreated = false;
-      let settingsTouched = false;
+  _saveQuizzes(quizzesArray) {
+    const previousQuizzes = this.quizzes;
+    const tempPath = `${this.quizzesFilePath}.${crypto.randomUUID()}.tmp`;
+    let tempCreated = false;
+    let settingsTouched = false;
+    try {
+      const fd = fs.openSync(tempPath, 'wx');
+      tempCreated = true;
       try {
-        const fd = fs.openSync(tempPath, 'wx');
-        tempCreated = true;
-        try {
-          fs.writeFileSync(fd, JSON.stringify(quizzesArray, null, 2), 'utf8');
-        } finally {
-          fs.closeSync(fd);
-        }
-        settingsTouched = true;
-        this.homey.settings.set('quizzes', quizzesArray);
-        fs.renameSync(tempPath, this.quizzesFilePath);
-      } catch (err) {
-        if (settingsTouched) {
-          try {
-            this.homey.settings.set('quizzes', this.quizzes);
-          } catch (rollbackErr) {
-            this.log('[Storage] Herstellen van quizinstellingen mislukt:', rollbackErr.message);
-          }
-        }
-        try {
-          if (tempCreated) fs.unlinkSync(tempPath);
-        } catch (cleanupErr) {
-          this.log('[Storage] Opruimen van tijdelijk quizbestand mislukt:', cleanupErr.message);
-        }
-        throw err;
+        fs.writeFileSync(fd, JSON.stringify(quizzesArray, null, 2), 'utf8');
+      } finally {
+        fs.closeSync(fd);
       }
-      this.quizzes = quizzesArray;
-      return;
+      settingsTouched = true;
+      this.homey.settings.set('quizzes', quizzesArray);
+      fs.renameSync(tempPath, this.quizzesFilePath);
+    } catch (err) {
+      if (settingsTouched && previousQuizzes !== undefined) {
+        try {
+          this.homey.settings.set('quizzes', previousQuizzes);
+        } catch (rollbackErr) {
+          this.log('[Storage] Herstellen van quizinstellingen mislukt:', rollbackErr.message);
+        }
+      }
+      try {
+        if (tempCreated) fs.unlinkSync(tempPath);
+      } catch (cleanupErr) {
+        this.log('[Storage] Opruimen van tijdelijk quizbestand mislukt:', cleanupErr.message);
+      }
+      throw err;
     }
     this.quizzes = quizzesArray;
-    this.homey.settings.set('quizzes', this.quizzes);
-    try {
-      fs.writeFileSync(this.quizzesFilePath, JSON.stringify(this.quizzes, null, 2), 'utf8');
-    } catch (err) {
-      this.log('[Storage] Kon quizzes.json niet schrijven:', err.message);
-    }
+  }
+
+  _loadPlayerSessions() {
+    const stored = this.homey.settings.get('playerSessions');
+    if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return {};
+    return Object.fromEntries(
+      Object.entries(stored).filter(([playerId, record]) =>
+        typeof playerId === 'string' &&
+        record && typeof record === 'object' &&
+        typeof record.secretHash === 'string' &&
+        /^[a-f0-9]{64}$/i.test(record.secretHash)
+      )
+    );
+  }
+
+  _hashPlayerSecret(secret) {
+    return crypto.createHash('sha256').update(String(secret)).digest('hex');
+  }
+
+  _hasPlayerSession(playerId) {
+    return this.playerSecrets.has(playerId) ||
+      Boolean(this.playerSessions && this.playerSessions[playerId]);
+  }
+
+  _isValidPlayerSecret(playerId, secret) {
+    if (typeof secret !== 'string' || !secret) return false;
+    if (this.playerSecrets.has(playerId)) return this.playerSecrets.get(playerId) === secret;
+    const record = this.playerSessions && this.playerSessions[playerId];
+    return Boolean(record && record.secretHash === this._hashPlayerSecret(secret));
+  }
+
+  _savePlayerSession(playerId, secret) {
+    this.playerSessions = this.playerSessions || {};
+    const nextSessions = {
+      ...this.playerSessions,
+      [playerId]: {
+        secretHash: this._hashPlayerSecret(secret),
+        updatedAt: new Date().toISOString()
+      }
+    };
+    this.homey.settings.set('playerSessions', nextSessions);
+    this.playerSessions = nextSessions;
+    this.playerSecrets.set(playerId, secret);
+  }
+
+  _deletePlayerSession(playerId) {
+    this.playerSessions = this.playerSessions || {};
+    const nextSessions = { ...this.playerSessions };
+    delete nextSessions[playerId];
+    this.homey.settings.set('playerSessions', nextSessions);
+    this.playerSessions = nextSessions;
+    this.playerSecrets.delete(playerId);
   }
 
   _loadServerConfig() {
@@ -245,17 +282,27 @@ class PartyQuizApp extends Homey.App {
         : {}),
       ...fileConfig
     };
+    const legacyRuntimePort = Number(process.env.PORT);
+    const savedServerPort = Number(saved.serverPort);
+    const contaminatedPort =
+      Number.isInteger(legacyRuntimePort) &&
+      legacyRuntimePort >= 1 &&
+      legacyRuntimePort <= 65535 &&
+      savedServerPort === legacyRuntimePort;
+    const configuredServerPort =
+      Number.isInteger(savedServerPort) && savedServerPort >= 1 && savedServerPort <= 65535
+        ? savedServerPort
+        : 3456;
     const legacyVapidSubject = this.homey.settings.get('vapidSubject');
-    const isValidVapidSubject = value =>
-      typeof value === 'string' && (value.startsWith('mailto:') || value.startsWith('https:'));
-    const vapidSubject = isValidVapidSubject(fileConfig.vapidSubject)
+    const vapidSubject = PushManager.isValidVapidSubject(fileConfig.vapidSubject)
       ? fileConfig.vapidSubject
-      : isValidVapidSubject(legacyVapidSubject)
+      : PushManager.isValidVapidSubject(legacyVapidSubject)
         ? legacyVapidSubject
-        : isValidVapidSubject(saved.vapidSubject) ? saved.vapidSubject : 'mailto:partyquiz@homey.local';
+        : PushManager.isValidVapidSubject(saved.vapidSubject) ? saved.vapidSubject : 'mailto:partyquiz@homey.local';
     const config = {
       publicBaseUrl: typeof saved.publicBaseUrl === 'string' ? saved.publicBaseUrl : '',
-      serverPort: Number(process.env.PORT || saved.serverPort || 3456),
+      adminBaseUrl: typeof saved.adminBaseUrl === 'string' ? saved.adminBaseUrl : '',
+      serverPort: contaminatedPort ? 3456 : configuredServerPort,
       soundEnabled: saved.soundEnabled !== undefined ? Boolean(saved.soundEnabled) : true,
       vapidSubject,
       defaultQuizId: typeof saved.defaultQuizId === 'string' ? saved.defaultQuizId : ''
@@ -312,9 +359,70 @@ class PartyQuizApp extends Homey.App {
   }
 
   _saveServerConfig(newPartial) {
-    const allowed = ['publicBaseUrl', 'serverPort', 'soundEnabled', 'vapidSubject', 'defaultQuizId'];
+    if (!newPartial || typeof newPartial !== 'object' || Array.isArray(newPartial)) {
+      throw new Error('Instellingen moeten een JSON-object zijn.');
+    }
+    const allowed = [
+      'publicBaseUrl', 'adminBaseUrl', 'serverPort', 'soundEnabled',
+      'vapidSubject', 'defaultQuizId'
+    ];
     const updates = Object.fromEntries(allowed.filter(key => Object.prototype.hasOwnProperty.call(newPartial, key))
       .map(key => [key, newPartial[key]]));
+    if (Object.prototype.hasOwnProperty.call(updates, 'publicBaseUrl')) {
+      if (typeof updates.publicBaseUrl !== 'string') throw new Error('Ongeldige publieke HTTPS-URL.');
+      updates.publicBaseUrl = updates.publicBaseUrl.trim().replace(/\/+$/, '');
+      if (updates.publicBaseUrl) {
+        let publicUrl;
+        try {
+          publicUrl = new URL(updates.publicBaseUrl);
+        } catch (err) {
+          throw new Error('Ongeldige publieke HTTPS-URL.');
+        }
+        if (publicUrl.protocol !== 'https:' || !publicUrl.hostname ||
+            publicUrl.username || publicUrl.password) {
+          throw new Error('De publieke basis-URL moet met https:// beginnen.');
+        }
+      }
+    }
+    if (Object.prototype.hasOwnProperty.call(updates, 'adminBaseUrl')) {
+      if (typeof updates.adminBaseUrl !== 'string') {
+        throw new Error('Ongeldige lokale beheer-URL.');
+      }
+      updates.adminBaseUrl = updates.adminBaseUrl.trim().replace(/\/+$/, '');
+      if (updates.adminBaseUrl) {
+        let adminUrl;
+        try {
+          adminUrl = new URL(updates.adminBaseUrl);
+        } catch (err) {
+          throw new Error('Ongeldige lokale beheer-URL.');
+        }
+        if (
+          !['http:', 'https:'].includes(adminUrl.protocol) ||
+          !adminUrl.hostname ||
+          adminUrl.username ||
+          adminUrl.password ||
+          adminUrl.pathname !== '/' ||
+          adminUrl.search ||
+          adminUrl.hash
+        ) {
+          throw new Error('De lokale beheer-URL moet een http(s)-basis-URL zonder pad zijn.');
+        }
+      }
+    }
+    if (Object.prototype.hasOwnProperty.call(updates, 'serverPort') &&
+        (!Number.isInteger(updates.serverPort) || updates.serverPort < 1 || updates.serverPort > 65535)) {
+      throw new Error('Serverpoort moet een geheel getal tussen 1 en 65535 zijn.');
+    }
+    if (Object.prototype.hasOwnProperty.call(updates, 'soundEnabled') &&
+        typeof updates.soundEnabled !== 'boolean') {
+      throw new Error('Ongeldige geluidsinstelling.');
+    }
+    if (Object.prototype.hasOwnProperty.call(updates, 'vapidSubject')) {
+      if (!PushManager.isValidVapidSubject(updates.vapidSubject)) {
+        throw new Error('VAPID-subject moet een geldig mailto:- of HTTPS-adres zijn.');
+      }
+      updates.vapidSubject = updates.vapidSubject.trim();
+    }
     let defaultQuiz;
     if (Object.prototype.hasOwnProperty.call(updates, 'defaultQuizId')) {
       if (typeof updates.defaultQuizId !== 'string') throw new Error('Ongeldige standaardquiz.');
@@ -328,6 +436,10 @@ class PartyQuizApp extends Homey.App {
     this._persistServerConfig(updatedConfig);
     this.homey.settings.set('serverConfig', updatedConfig);
     this.homey.settings.set('vapidSubject', updatedConfig.vapidSubject);
+    if (this.pushManager && typeof this.pushManager.setVapidSubject === 'function' &&
+        updatedConfig.vapidSubject !== this.pushManager.vapidSubject) {
+      this.pushManager.setVapidSubject(updatedConfig.vapidSubject);
+    }
     this.serverConfig = updatedConfig;
     if (defaultQuiz && this.quizEngine && this.quizEngine.phase === 'lobby' &&
         (!this.quizEngine.activeQuiz || this.quizEngine.activeQuiz.id !== defaultQuiz.id)) {
@@ -337,11 +449,40 @@ class PartyQuizApp extends Homey.App {
   }
 
   getAppSettings() {
+    const runtimeServerPort = this.getRuntimeServerPort();
+    const detectedBaseUrl = `http://${this.getDetectedLanIp()}:${runtimeServerPort}`;
+    const localBaseUrl = this.serverConfig.adminBaseUrl || detectedBaseUrl;
     return {
       serverConfig: this.serverConfig,
+      runtimeServerPort,
+      localBaseUrl,
+      adminBaseUrl: localBaseUrl,
+      webBaseUrl: this.serverConfig.publicBaseUrl
+        ? this.serverConfig.publicBaseUrl.replace(/\/+$/, '')
+        : localBaseUrl,
       vapidPublicKey: this.pushManager.getPublicKey(),
       detectedLanIp: this.getDetectedLanIp(),
       subscriptionCount: this.pushManager.subscriptions.size
+    };
+  }
+
+  getRuntimeServerPort() {
+    const explicitPort = Number(process.env.PARTY_QUIZ_PORT);
+    if (Number.isInteger(explicitPort) && explicitPort >= 1 && explicitPort <= 65535) {
+      return explicitPort;
+    }
+    const configuredPort = Number(this.serverConfig && this.serverConfig.serverPort);
+    return Number.isInteger(configuredPort) && configuredPort >= 1 && configuredPort <= 65535
+      ? configuredPort
+      : 3456;
+  }
+
+  _getPublicSocketState(state = this.quizEngine.getPublicState()) {
+    return {
+      ...state,
+      serverConfig: {
+        soundEnabled: this.serverConfig.soundEnabled
+      }
     };
   }
 
@@ -384,7 +525,7 @@ class PartyQuizApp extends Homey.App {
       return `${proto}://${req.headers.host}`;
     }
     const lanIp = this.getDetectedLanIp();
-    return `http://${lanIp}:${this.serverConfig.serverPort}`;
+    return `http://${lanIp}:${this.getRuntimeServerPort()}`;
   }
 
   // =========================================================================
@@ -580,7 +721,7 @@ class PartyQuizApp extends Homey.App {
   // =========================================================================
   // EXPRESS & SOCKET.IO REALTIME SERVER
   // =========================================================================
-  async _startWebServer({ host = '0.0.0.0', port = this.serverConfig.serverPort || 3456 } = {}) {
+  async _startWebServer({ host = '0.0.0.0', port = this.getRuntimeServerPort() } = {}) {
     this.expressApp = express();
     this.httpServer = http.createServer(this.expressApp);
     this.io = new SocketIOServer(this.httpServer, {
@@ -756,7 +897,7 @@ class PartyQuizApp extends Homey.App {
 
     this.expressApp.post('/api/push/subscribe', (req, res) => {
       const { playerId, playerSecret, subscription } = req.body || {};
-      if (!playerSecret || this.playerSecrets.get(playerId) !== playerSecret) {
+      if (!this._isValidPlayerSecret(playerId, playerSecret)) {
         return res.status(401).json({ error: 'Meld je eerst aan als speler.' });
       }
       if (!PushManager.isAllowedSubscription(subscription)) {
@@ -783,7 +924,7 @@ class PartyQuizApp extends Homey.App {
 
     this.expressApp.post('/api/push/player-test', async (req, res) => {
       const { playerId, playerSecret } = req.body || {};
-      if (!playerSecret || this.playerSecrets.get(playerId) !== playerSecret) {
+      if (!this._isValidPlayerSecret(playerId, playerSecret)) {
         return res.status(401).json({ error: 'Meld je eerst aan als speler.' });
       }
       if (!this.pushManager.subscriptions.has(playerId)) {
@@ -860,13 +1001,7 @@ class PartyQuizApp extends Homey.App {
 
     this.expressApp.delete('/api/quizzes/:id', (req, res) => {
       const id = req.params.id;
-      this.quizzes = this.quizzes.filter(q => q.id !== id);
-      this._saveQuizzes(this.quizzes);
-      if (this.quizEngine.activeQuiz && this.quizEngine.activeQuiz.id === id) {
-        if (this.quizzes.length > 0) {
-          this.quizEngine.selectQuizForLobby(this.quizzes[0]);
-        }
-      }
+      this._deleteQuiz(id);
       res.json({ success: true, quizzes: this.quizzes });
     });
 
@@ -973,7 +1108,7 @@ class PartyQuizApp extends Homey.App {
           : [...this.quizzes, ...importedQuizzes];
         this._saveQuizzes(nextQuizzes, { requireFile: true });
         if (!nextQuizzes.length) {
-          this.quizEngine.activeQuiz = null;
+          this.quizEngine.clearQuiz();
         } else if (!this.quizEngine.activeQuiz || mode === 'replace') {
           this.quizEngine.selectQuizForLobby(nextQuizzes[0]);
         }
@@ -1159,10 +1294,47 @@ class PartyQuizApp extends Homey.App {
     const origin = req.headers.origin;
     if (!origin) return true;
     try {
-      return new URL(origin).host.toLowerCase() === String(req.headers.host || '').toLowerCase();
+      const requestedOrigin = new URL(origin).origin;
+      const hostOrigin = new URL(`${req.protocol || 'http'}://${req.headers.host || ''}`).origin;
+      if (requestedOrigin === hostOrigin) return true;
+      if (this.serverConfig && this.serverConfig.publicBaseUrl) {
+        return requestedOrigin === new URL(this.serverConfig.publicBaseUrl).origin;
+      }
+      return false;
     } catch (err) {
       return false;
     }
+  }
+
+  _isStaleHostAction(payload) {
+    const expectedRevision = payload && payload.expectedStateRevision;
+    return Number.isInteger(expectedRevision) &&
+      expectedRevision !== this.quizEngine.stateRevision;
+  }
+
+  _staleHostActionResult() {
+    return {
+      success: false,
+      stale: true,
+      error: 'De quizstatus is veranderd. Probeer de actie opnieuw.',
+      state: this.quizEngine.getPublicState()
+    };
+  }
+
+  _deleteQuiz(id) {
+    const exists = this.quizzes.some(quiz => quiz.id === id);
+    if (!exists) return false;
+    const nextQuizzes = this.quizzes.filter(quiz => quiz.id !== id);
+    this._saveQuizzes(nextQuizzes);
+    if (this.serverConfig.defaultQuizId === id) {
+      this._saveServerConfig({ defaultQuizId: '' });
+    }
+    if (nextQuizzes.length === 0) {
+      this.quizEngine.clearQuiz();
+    } else if (this.quizEngine.activeQuiz && this.quizEngine.activeQuiz.id === id) {
+      this.quizEngine.selectQuizForLobby(nextQuizzes[0]);
+    }
+    return true;
   }
 
   _removePlayers(playerIds) {
@@ -1174,7 +1346,7 @@ class PartyQuizApp extends Homey.App {
     this.pushManager.removeSubscriptions(ids);
     for (const playerId of ids) {
       this.removedPlayerIds.add(playerId);
-      this.playerSecrets.delete(playerId);
+      this._deletePlayerSession(playerId);
       this.playerPushTests.delete(playerId);
     }
     for (const socket of this.io.sockets.sockets.values()) {
@@ -1187,12 +1359,12 @@ class PartyQuizApp extends Homey.App {
   }
 
   _resetPlayerSession(playerId, playerSecret, boundPlayerId = null) {
-    if (!this.playerSecrets.has(playerId)) return { success: true };
-    if (playerId !== boundPlayerId && this.playerSecrets.get(playerId) !== playerSecret) {
+    if (!this._hasPlayerSession(playerId)) return { success: true };
+    if (playerId !== boundPlayerId && !this._isValidPlayerSecret(playerId, playerSecret)) {
       return { success: false, error: 'Deze spelerssessie kan niet worden beëindigd.' };
     }
     this.pushManager.removeSubscriptions([playerId]);
-    this.playerSecrets.delete(playerId);
+    this._deletePlayerSession(playerId);
     this.removedPlayerIds.add(playerId);
     this.playerPushTests.delete(playerId);
     for (const socket of this.io.sockets.sockets.values()) {
@@ -1208,7 +1380,7 @@ class PartyQuizApp extends Homey.App {
   _setupSocketHandlers() {
     this.io.on('connection', socket => {
       // Immediately send current quiz state on connect
-      socket.emit('quiz_state', this.quizEngine.getPublicState());
+      socket.emit('quiz_state', this._getPublicSocketState());
 
       socket.on('player_join', (payload, ack) => {
         try {
@@ -1221,15 +1393,15 @@ class PartyQuizApp extends Homey.App {
             if (typeof ack === 'function') ack({ success: false, code: 'player_removed', error: 'Je bent uit de quiz verwijderd.' });
             return;
           }
-          if (playerId && this.playerSecrets.has(playerId)) {
-            if (!playerSecret || this.playerSecrets.get(playerId) !== playerSecret) {
+          if (playerId && this._hasPlayerSession(playerId)) {
+            if (!this._isValidPlayerSecret(playerId, playerSecret)) {
               throw new Error('Deze speler kan niet worden hersteld.');
             }
           } else {
             playerId = `p_${crypto.randomBytes(16).toString('hex')}`;
             playerSecret = crypto.randomBytes(32).toString('hex');
-            this.playerSecrets.set(playerId, playerSecret);
           }
+          this._savePlayerSession(playerId, playerSecret);
           const player = this.quizEngine.joinOrReconnectPlayer({
             playerId,
             name: payload.name,
@@ -1281,6 +1453,10 @@ class PartyQuizApp extends Homey.App {
           if (typeof ack === 'function') ack({ success: false, error: 'Meld je aan als beheerder.' });
           return;
         }
+        if (this._isStaleHostAction(payload)) {
+          if (typeof ack === 'function') ack(this._staleHostActionResult());
+          return;
+        }
         const quiz = this.quizzes.find(q => q.id === (payload && payload.quizId));
         if (quiz) {
           this.quizEngine.selectQuizForLobby(quiz);
@@ -1293,6 +1469,10 @@ class PartyQuizApp extends Homey.App {
       socket.on('host_start_quiz', (payload, ack) => {
         if (!this.adminSecurity.sessionFromRequest(socket.request)) {
           if (typeof ack === 'function') ack({ success: false, error: 'Meld je aan als beheerder.' });
+          return;
+        }
+        if (this._isStaleHostAction(payload)) {
+          if (typeof ack === 'function') ack(this._staleHostActionResult());
           return;
         }
         try {
@@ -1311,6 +1491,10 @@ class PartyQuizApp extends Homey.App {
       socket.on('host_next_step', (payload, ack) => {
         if (!this.adminSecurity.sessionFromRequest(socket.request)) {
           if (typeof ack === 'function') ack({ success: false, error: 'Meld je aan als beheerder.' });
+          return;
+        }
+        if (this._isStaleHostAction(payload)) {
+          if (typeof ack === 'function') ack(this._staleHostActionResult());
           return;
         }
         try {

@@ -3,29 +3,47 @@
 const fs = require('fs');
 const path = require('path');
 
-const settingsFile = path.join(__dirname, 'userdata', 'homey-settings.json');
+function resolveUserdataDir() {
+  const candidates = [
+    process.env.PARTY_QUIZ_USERDATA_DIR,
+    '/userdata',
+    path.join(__dirname, 'userdata')
+  ].filter(Boolean);
+
+  for (const dir of candidates) {
+    try {
+      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+      fs.accessSync(dir, fs.constants.W_OK);
+      return dir;
+    } catch (err) {
+      if (dir === process.env.PARTY_QUIZ_USERDATA_DIR) {
+        throw new Error(`Geconfigureerde userdata-map is niet schrijfbaar: ${dir}`);
+      }
+    }
+  }
+
+  throw new Error('Geen schrijfbare userdata-map gevonden.');
+}
+
+const userdataDir = resolveUserdataDir();
+const settingsFile = path.join(userdataDir, 'homey-settings.json');
 let memorySettings = {};
 try {
   if (fs.existsSync(settingsFile)) {
-    memorySettings = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+    const parsed = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('Instellingenbestand moet een JSON-object bevatten.');
+    }
+    memorySettings = parsed;
   }
 } catch (err) {
-  memorySettings = {};
+  throw new Error(`Instellingenbestand kon niet worden geladen: ${err.message}`);
 }
 
 function saveSettingsToDisk() {
-  try {
-    const dir = path.dirname(settingsFile);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(settingsFile, JSON.stringify(memorySettings, null, 2), 'utf8');
-  } catch (err) {
-    // ignore
-  }
-}
-
-if (process.env.PARTY_QUIZ_ADMIN_PASSWORD) {
-  delete memorySettings.adminPasswordHash;
-  saveSettingsToDisk();
+  const tempPath = `${settingsFile}.${process.pid}.tmp`;
+  fs.writeFileSync(tempPath, JSON.stringify(memorySettings, null, 2), { encoding: 'utf8', mode: 0o600 });
+  fs.renameSync(tempPath, settingsFile);
 }
 
 class MockFlowCard {

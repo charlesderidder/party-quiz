@@ -12,7 +12,7 @@
       "name": "quiz_naam",
       "type": "autocomplete",
       "title": {
-        "nl": "Quiz naam",
+        "nl": "Quiznaam",
         "en": "Quiz name"
       },
       "placeholder": {

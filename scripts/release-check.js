@@ -84,8 +84,8 @@ if (manifest) {
   }
 
   const manifestKeys = [
-    'id', 'version', 'sdk', 'platforms', 'name', 'description',
-    'images', 'author', 'bugs', 'source'
+    'id', 'version', 'compatibility', 'sdk', 'platforms', 'name', 'description',
+    'category', 'brandColor', 'permissions', 'images', 'author', 'bugs', 'source'
   ];
   for (const key of manifestKeys) {
     check(
@@ -95,9 +95,9 @@ if (manifest) {
   }
 
   const imageDimensions = {
-    small: [250, 150],
-    large: [500, 300],
-    xlarge: [1000, 600]
+    small: [250, 175],
+    large: [500, 350],
+    xlarge: [1000, 700]
   };
   for (const [size, [expectedWidth, expectedHeight]] of Object.entries(imageDimensions)) {
     const imageRef = manifest.images && manifest.images[size];
