@@ -53,6 +53,20 @@ test('selected quiz remains isolated from later source edits', t => {
   assert.equal(game.activeQuiz.questions[0].question, 'Vraag?');
 });
 
+test('clearing the active quiz stops timers and increments public state revision', t => {
+  const game = createGame(t);
+  const selectedRevision = game.stateRevision;
+  game.nextStep();
+  assert.ok(game.stateRevision > selectedRevision);
+  assert.ok(game.tickInterval);
+  const state = game.clearQuiz();
+  assert.equal(game.activeQuiz, null);
+  assert.equal(game.phase, 'lobby');
+  assert.equal(game.tickInterval, null);
+  assert.equal(game.allAnsweredTimeout, null);
+  assert.equal(state.stateRevision, game.stateRevision);
+});
+
 test('multiple authenticated sockets remain usable until each disconnects', t => {
   const game = createGame(t);
   game.joinOrReconnectPlayer({ playerId: 'player', name: 'Speler', socketId: 'old' });

@@ -201,10 +201,26 @@ test('beheer is afgeschermd voor web, sockets en Homey API', async t => {
   assert.equal((await emit(playerSocket, 'host_start_quiz', {})).success, false);
   const player = await emit(playerSocket, 'player_join', { name: 'Speler' });
   assert.equal(player.success, true);
+  assert.equal(values.playerSessions[player.player.id].secretHash.length, 64);
+  assert.equal(JSON.stringify(values.playerSessions).includes(player.playerSecret), false);
+  const restartedApp = new PartyQuizApp();
+  restartedApp.homey = { settings };
+  restartedApp.playerSecrets = new Map();
+  restartedApp.playerSessions = restartedApp._loadPlayerSessions();
+  assert.equal(restartedApp._isValidPlayerSecret(player.player.id, player.playerSecret), true);
   assert.equal((await emit(adminSocket, 'player_join', { name: 'Andere', playerId: player.player.id })).success, false);
   assert.equal((await emit(adminSocket, 'submit_answer', { playerId: player.player.id, answerIndex: 1 })).accepted, false);
   assert.equal((await request('/api/push/subscribe', json({ playerId: player.player.id, playerSecret: player.playerSecret, subscription: { endpoint: 'https://127.0.0.1/push' } }))).status, 400);
   assert.equal((await emit(adminSocket, 'host_start_quiz', {})).success, true);
+  const phaseBeforeStaleAction = app.quizEngine.phase;
+  const questionBeforeStaleAction = app.quizEngine.currentQuestionIndex;
+  const staleAction = await emit(adminSocket, 'host_next_step', {
+    expectedStateRevision: app.quizEngine.stateRevision - 1
+  });
+  assert.equal(staleAction.success, false);
+  assert.equal(staleAction.stale, true);
+  assert.equal(app.quizEngine.phase, phaseBeforeStaleAction);
+  assert.equal(app.quizEngine.currentQuestionIndex, questionBeforeStaleAction);
   const secondSession = io(base, { transports: ['websocket'] });
   t.after(() => secondSession.disconnect());
   await new Promise(resolve => secondSession.on('connect', resolve));

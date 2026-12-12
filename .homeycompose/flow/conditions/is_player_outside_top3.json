@@ -1,10 +1,10 @@
 {
   "title": {
-    "nl": "Speler !{{valt|valt niet}} buiten de top 3",
+    "nl": "Speler !{{staat|staat niet}} buiten de top 3",
     "en": "Player !{{is|is not}} outside the top 3"
   },
   "titleFormatted": {
-    "nl": "Speler [[player]] !{{valt|valt niet}} buiten de top 3",
+    "nl": "Speler [[player]] !{{staat|staat niet}} buiten de top 3",
     "en": "Player [[player]] !{{is|is not}} outside the top 3"
   },
   "args": [

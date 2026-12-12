@@ -69,9 +69,7 @@ module.exports = {
   async deleteQuiz({ homey, params, body }) {
     requireAdmin(homey, body);
     const id = params.id;
-    homey.app.quizzes = homey.app.quizzes.filter(q => q.id !== id);
-    homey.app._saveQuizzes(homey.app.quizzes);
-    return { deleted: id };
+    return { deleted: id, found: homey.app._deleteQuiz(id) };
   },
 
   async nextQuestion({ homey, body }) {

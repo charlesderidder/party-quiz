@@ -1,13 +1,13 @@
 {
   "title": {
-    "nl": "Een speler een goed antwoord heeft gegeven",
+    "nl": "Een speler heeft correct geantwoord",
     "en": "A player answered correctly"
   },
   "tokens": [
     {
       "name": "speler_naam",
       "type": "string",
-      "title": { "nl": "Speler naam", "en": "Player name" },
+      "title": { "nl": "Spelersnaam", "en": "Player name" },
       "example": "Sophie"
     },
     {
@@ -31,7 +31,7 @@
     {
       "name": "quiz_naam",
       "type": "string",
-      "title": { "nl": "Quiz naam", "en": "Quiz name" },
+      "title": { "nl": "Quiznaam", "en": "Quiz name" },
       "example": "Vrijdagmiddag Borrel Quiz"
     }
   ]

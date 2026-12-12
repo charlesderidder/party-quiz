@@ -1,10 +1,10 @@
 {
   "title": {
-    "nl": "Speler !{{is|is niet}} gestegen in positie",
+    "nl": "Speler !{{is|is niet}} gestegen op de ranglijst",
     "en": "Player !{{did|did not}} move up in rank"
   },
   "titleFormatted": {
-    "nl": "Speler [[player]] !{{is|is niet}} gestegen in positie",
+    "nl": "Speler [[player]] !{{is|is niet}} gestegen op de ranglijst",
     "en": "Player [[player]] !{{did|did not}} move up in rank"
   },
   "args": [

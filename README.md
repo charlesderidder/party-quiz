@@ -85,8 +85,9 @@ $env:PARTY_QUIZ_ADMIN_PASSWORD = Read-Host "Eerste beheerderswachtwoord"
 npm start
 ```
 
-De variabele wordt alleen gebruikt als nog geen wachtwoord is opgeslagen. Verwijder haar
-na de eerste start uit de omgeving; wijzig het wachtwoord daarna via `/settings`.
+De variabele wordt alleen gebruikt als nog geen wachtwoord is opgeslagen. Een bestaand
+wachtwoord wordt nooit overschreven, ook niet na een app-update of herstart. Verwijder de
+variabele na de eerste start uit de omgeving; wijzig het wachtwoord daarna via `/settings`.
 
 | URL | Functie |
 | --- | --- |
@@ -125,8 +126,10 @@ homey app install
 De Homey-app start na `onInit()` automatisch de webserver op **poort 3456** (`0.0.0.0`).
 
 ### Poort / URL aanpassen
-- Poort: `PORT`-omgevingsvariabele of via **Instellingen → Webserver poort**.
+- Poort: `PARTY_QUIZ_PORT`-omgevingsvariabele of via **Instellingen → Webserver poort**.
+- Een door het platform beheerde `PORT`-waarde wordt niet als gebruikersinstelling opgeslagen.
 - Publieke URL (reverse proxy): **`/admin` → tab “HTTPS, Reverse Proxy & Web Push”** of `/settings`.
+- Lokale beheer/Quiz Editor-URL: stel in `/settings` `Lokale basis-URL voor beheer & Quiz Editor` in.
 - De knop **Configureren** in Homey opent dezelfde instellingen via de Homey App API.
 - Kies de **standaardquiz** in de appinstellingen. De keuze wordt bij opstarten geladen
   en direct toegepast als de quiz in de lobby staat; een lopende quiz blijft ongewijzigd.
@@ -348,13 +351,17 @@ in de POST-body; de app-instellingen gebruiken de afgeschermde Homey-instellinge
 | Quizzen & vragen | `/userdata/quizzes.json` + `Homey.settings['quizzes']` |
 | VAPID-keys | `Homey.settings['vapidKeys']` (automatisch gegenereerd bij 1e start) |
 | Pushabonnementen | `Homey.settings['pushSubscriptions']` |
+| Spelerssessies voor push na herstart | `Homey.settings['playerSessions']` (alleen een gehashte secret) |
 | Server/HTTPS-instellingen en VAPID-subject | `/userdata/server-config.json` + `Homey.settings['serverConfig']` |
 | Beheerderswachtwoord | `Homey.settings['adminPasswordHash']` (gezouten hash) |
 
-De serverconfiguratie wordt ook in `/userdata/server-config.json` opgeslagen, zodat de publieke URL
-en het VAPID-contact behouden blijven als Homey-instellingen bij een app-update ontbreken.
-VAPID-sleutels en pushabonnementen blijven in Homey-instellingen opgeslagen. `userdata/quizzes.json` bevat de
-startquizzen en kan tijdens lokaal gebruik worden aangepast; controleer wijzigingen voordat je ze publiceert.
+De serverconfiguratie wordt ook in `/userdata/server-config.json` opgeslagen, zodat de publieke URL,
+poort, geluidsinstelling, standaardquiz en het VAPID-contact behouden blijven als Homey-instellingen
+bij een app-update ontbreken. VAPID-sleutels, pushabonnementen en de gezouten wachtwoordhash blijven
+in Homey-instellingen opgeslagen. Bij zelfstandig gebruik worden die instellingen in
+`/userdata/homey-settings.json` bewaard; met `PARTY_QUIZ_USERDATA_DIR` kan een eigen persistente map
+worden gekozen. `userdata/quizzes.json` bevat de startquizzen en kan tijdens lokaal gebruik worden
+aangepast; controleer wijzigingen voordat je ze publiceert.
 
 ---
 

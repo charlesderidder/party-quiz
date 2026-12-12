@@ -1,17 +1,17 @@
 {
   "title": {
-    "nl": "Een speler heeft gewonnen",
+    "nl": "Een speler wint de quiz",
     "en": "A player has won the quiz"
   },
   "hint": {
-    "nl": "Triggert aan het einde van de quiz voor de winnaar op plek 1.",
+    "nl": "Activeert aan het einde van de quiz voor de winnaar op de eerste plaats.",
     "en": "Triggers at the end of the quiz for the 1st place winner."
   },
   "tokens": [
     {
       "name": "speler_naam",
       "type": "string",
-      "title": { "nl": "Speler naam", "en": "Player name" },
+      "title": { "nl": "Spelersnaam", "en": "Player name" },
       "example": "Sophie"
     },
     {
@@ -35,7 +35,7 @@
     {
       "name": "quiz_naam",
       "type": "string",
-      "title": { "nl": "Quiz naam", "en": "Quiz name" },
+      "title": { "nl": "Quiznaam", "en": "Quiz name" },
       "example": "Vrijdagmiddag Borrel Quiz"
     }
   ]

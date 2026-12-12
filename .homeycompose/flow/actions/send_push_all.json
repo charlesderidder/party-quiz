@@ -1,10 +1,10 @@
 {
   "title": {
-    "nl": "Verstuur web-push notificatie naar alle spelers",
+    "nl": "Stuur een webpushmelding naar alle spelers",
     "en": "Send web-push notification to all players"
   },
   "titleFormatted": {
-    "nl": "Verstuur web-push notificatie naar alle spelers met de tekst [[tekst]]",
+    "nl": "Stuur een webpushmelding naar alle spelers met de tekst [[tekst]]",
     "en": "Send web-push notification to all players with text [[tekst]]"
   },
   "args": [
@@ -16,7 +16,7 @@
         "en": "Message text"
       },
       "placeholder": {
-        "nl": "Bijv. Tijd voor de finale-ronde!",
+        "nl": "Bijvoorbeeld: tijd voor de finaleronde!",
         "en": "E.g. Time for the final round!"
       }
     }

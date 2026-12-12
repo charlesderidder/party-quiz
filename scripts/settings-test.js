@@ -9,6 +9,8 @@ const vm = require('node:vm');
 
 const api = require('../api');
 const PartyQuizApp = require('../app');
+const AdminSecurity = require('../lib/AdminSecurity');
+const PushManager = require('../lib/PushManager');
 const QuizEngine = require('../lib/QuizEngine');
 
 function createSettingsPage({ standalone = false, failSettings = false } = {}) {
@@ -30,11 +32,22 @@ function createSettingsPage({ standalone = false, failSettings = false } = {}) {
 
   const calls = [];
   const config = {
-    publicBaseUrl: 'https://quiz.example', serverPort: 3456,
+    publicBaseUrl: 'https://quiz.example',
+    adminBaseUrl: 'http://192.168.178.67:3456',
+    serverPort: 3456,
     vapidSubject: 'mailto:test@example.com', soundEnabled: true, defaultQuizId: 'two'
   };
   const quizzes = [{ id: 'one', title: 'Eerste quiz' }, { id: 'two', title: 'Tweede quiz' }];
-  const settings = { serverConfig: config, vapidPublicKey: 'public', detectedLanIp: '192.0.2.1', subscriptionCount: 1 };
+  const settings = {
+    serverConfig: config,
+    runtimeServerPort: 3456,
+    localBaseUrl: 'http://192.168.178.67:3456',
+    adminBaseUrl: 'http://192.168.178.67:3456',
+    webBaseUrl: 'https://quiz.example',
+    vapidPublicKey: 'public',
+    detectedLanIp: '192.0.2.1',
+    subscriptionCount: 1
+  };
   const homey = {
     ready() { calls.push('ready'); },
     openURL(url) { calls.push(['openURL', url]); },
@@ -130,16 +143,19 @@ test('Homey settings view becomes ready and uses its API for loading and saving'
   assert.ok(page.calls.some(call => Array.isArray(call) && call[1] === '/settings/access'));
   assert.equal(page.element('selectDefaultQuiz').value, 'two');
   assert.equal(page.element('inputPublicUrl').value, 'https://quiz.example');
+  assert.equal(page.element('inputAdminBaseUrl').value, 'http://192.168.178.67:3456');
+  assert.equal(page.element('linkAdmin').href, 'http://192.168.178.67:3456/admin');
   page.element('selectDefaultQuiz').value = 'one';
   await page.element('btnSaveAll').listeners.click();
   const save = page.calls.find(call => Array.isArray(call) && call[0] === 'POST' && call[1] === '/settings');
   assert.equal(save[2].defaultQuizId, 'one');
+  assert.equal(save[2].adminBaseUrl, 'http://192.168.178.67:3456');
   await page.element('btnTestPush').listeners.click();
   assert.ok(page.calls.some(call => Array.isArray(call) && call[1] === '/settings/push/test'));
   await page.element('btnRegenKeys').listeners.click();
   assert.ok(page.calls.some(call => Array.isArray(call) && call[1] === '/settings/push/regenerate'));
   page.element('linkAdmin').listeners.click({ preventDefault() {} });
-  assert.ok(page.calls.some(call => Array.isArray(call) && call[1] === 'http://192.0.2.1:3456/admin'));
+  assert.ok(page.calls.some(call => Array.isArray(call) && call[1] === 'http://192.168.178.67:3456/admin'));
 });
 
 test('Homey API failures are displayed rather than using the standalone API', async () => {
@@ -201,6 +217,112 @@ test('configured default quiz survives loading server settings', t => {
   assert.equal(stored.serverConfig.defaultQuizId, 'two');
 });
 
+test('platform runtime PORT cannot replace or reuse the persisted webserver port', t => {
+  const userdataDir = createTempUserdata(t);
+  fs.writeFileSync(
+    path.join(userdataDir, 'server-config.json'),
+    JSON.stringify({ serverPort: 4860, publicBaseUrl: '' }),
+    'utf8'
+  );
+  const previousPort = process.env.PORT;
+  const previousExplicitPort = process.env.PARTY_QUIZ_PORT;
+  process.env.PORT = '4860';
+  delete process.env.PARTY_QUIZ_PORT;
+  try {
+    const values = {};
+    const app = new PartyQuizApp();
+    app.userdataDir = userdataDir;
+    app.homey = { settings: {
+      get: key => values[key],
+      set: (key, value) => { values[key] = value; }
+    } };
+    app.log = () => {};
+
+    app.serverConfig = app._loadServerConfig();
+
+    assert.equal(app.serverConfig.serverPort, 3456);
+    assert.equal(app.getRuntimeServerPort(), 3456);
+    assert.equal(values.serverConfig.serverPort, 3456);
+    assert.equal(JSON.parse(fs.readFileSync(
+      path.join(userdataDir, 'server-config.json'),
+      'utf8'
+    )).serverPort, 3456);
+  } finally {
+    if (previousPort === undefined) delete process.env.PORT;
+    else process.env.PORT = previousPort;
+    if (previousExplicitPort === undefined) delete process.env.PARTY_QUIZ_PORT;
+    else process.env.PARTY_QUIZ_PORT = previousExplicitPort;
+  }
+});
+
+test('explicit PARTY_QUIZ_PORT changes runtime only without being persisted', t => {
+  const app = new PartyQuizApp();
+  app.userdataDir = createTempUserdata(t);
+  const values = { serverConfig: { serverPort: 3456 } };
+  app.homey = { settings: {
+    get: key => values[key],
+    set: (key, value) => { values[key] = value; }
+  } };
+  app.log = () => {};
+  const previousExplicitPort = process.env.PARTY_QUIZ_PORT;
+  process.env.PARTY_QUIZ_PORT = '4567';
+  try {
+    app.serverConfig = app._loadServerConfig();
+    app.pushManager = {
+      getPublicKey: () => 'public',
+      subscriptions: new Map()
+    };
+    assert.equal(app.serverConfig.serverPort, 3456);
+    assert.equal(app.getRuntimeServerPort(), 4567);
+    const settings = app.getAppSettings();
+    assert.equal(settings.runtimeServerPort, 4567);
+    assert.equal(values.serverConfig.serverPort, 3456);
+  } finally {
+    if (previousExplicitPort === undefined) delete process.env.PARTY_QUIZ_PORT;
+    else process.env.PARTY_QUIZ_PORT = previousExplicitPort;
+  }
+});
+
+test('Homey quiz settings are authoritative over userdata, including an empty list', t => {
+  for (const settingsQuizzes of [
+    [{ id: 'settings-new', title: 'Nieuwe quiz', questions: [] }],
+    []
+  ]) {
+    const userdataDir = createTempUserdata(t);
+    const filePath = path.join(userdataDir, 'quizzes.json');
+    const fileQuizzes = [{ id: 'file-old', title: 'Oude quiz', questions: [] }];
+    fs.writeFileSync(filePath, JSON.stringify(fileQuizzes), 'utf8');
+    const values = { quizzes: settingsQuizzes };
+    const app = new PartyQuizApp();
+    app.userdataDir = userdataDir;
+    app.quizzesFilePath = filePath;
+    app.homey = { settings: {
+      get: key => values[key],
+      set: (key, value) => { values[key] = value; }
+    } };
+    app.log = () => {};
+
+    const loaded = app._loadQuizzes();
+    assert.deepEqual(loaded, settingsQuizzes);
+    assert.deepEqual(values.quizzes, settingsQuizzes);
+    assert.deepEqual(JSON.parse(fs.readFileSync(filePath, 'utf8')), settingsQuizzes);
+  }
+});
+
+test('configured public HTTPS origin is trusted through a rewritten proxy host', () => {
+  const app = new PartyQuizApp();
+  app.serverConfig = { publicBaseUrl: 'https://quiz.example' };
+
+  assert.equal(app._sameOrigin({
+    protocol: 'http',
+    headers: { origin: 'https://quiz.example', host: '127.0.0.1:3456' }
+  }), true);
+  assert.equal(app._sameOrigin({
+    protocol: 'http',
+    headers: { origin: 'https://attacker.example', host: '127.0.0.1:3456' }
+  }), false);
+});
+
 test('server settings survive a Homey settings reset after an app update', t => {
   const userdataDir = createTempUserdata(t);
   const createApp = settings => {
@@ -219,8 +341,8 @@ test('server settings survive a Homey settings reset after an app update', t => 
   const app = createApp({
     serverConfig: {
       publicBaseUrl: 'https://quiz.example',
-      serverPort: 3456,
-      soundEnabled: true,
+      serverPort: 4567,
+      soundEnabled: false,
       vapidSubject: 'mailto:partyquiz@homey.local',
       defaultQuizId: 'quiz'
     },
@@ -228,14 +350,272 @@ test('server settings survive a Homey settings reset after an app update', t => 
   });
   assert.equal(app.serverConfig.vapidSubject, 'mailto:contact@example.com');
   app._saveServerConfig({
-    publicBaseUrl: 'https://quiz.example',
-    vapidSubject: 'mailto:contact@example.com'
+    publicBaseUrl: 'https://quiz.example/',
+    serverPort: 4567,
+    soundEnabled: false,
+    vapidSubject: 'mailto:contact@example.com',
+    defaultQuizId: 'quiz'
   });
 
   const updatedApp = createApp({});
   assert.equal(updatedApp.serverConfig.publicBaseUrl, 'https://quiz.example');
+  assert.equal(updatedApp.serverConfig.serverPort, 4567);
+  assert.equal(updatedApp.serverConfig.soundEnabled, false);
   assert.equal(updatedApp.serverConfig.vapidSubject, 'mailto:contact@example.com');
+  assert.equal(updatedApp.serverConfig.defaultQuizId, 'quiz');
   assert.equal(updatedApp.homey.settings.get('vapidSubject'), 'mailto:contact@example.com');
+  assert.deepEqual(
+    JSON.parse(fs.readFileSync(path.join(userdataDir, 'server-config.json'), 'utf8')),
+    updatedApp.serverConfig
+  );
+});
+
+test('password, VAPID keys, subscriptions and VAPID contact survive an app restart', () => {
+  const values = {};
+  const settings = {
+    get: key => values[key],
+    set: (key, value) => { values[key] = value; }
+  };
+  const firstSecurity = new AdminSecurity(settings);
+  firstSecurity.setPassword('persistent-password');
+  settings.set('vapidSubject', 'mailto:updates@example.com');
+  const subscription = {
+    endpoint: 'https://fcm.googleapis.com/fcm/send/persistent',
+    keys: { auth: 'auth', p256dh: 'p256dh' }
+  };
+  const firstPush = new PushManager({ homey: { settings }, log: () => {} });
+  firstPush.init();
+  assert.equal(firstPush.saveSubscription('player', subscription), true);
+  const storedKeys = structuredClone(values.vapidKeys);
+  const storedHash = structuredClone(values.adminPasswordHash);
+
+  const updatedSecurity = new AdminSecurity(settings);
+  const updatedPush = new PushManager({ homey: { settings }, log: () => {} });
+  updatedPush.init();
+
+  assert.equal(updatedSecurity.verify('persistent-password'), true);
+  assert.deepEqual(values.adminPasswordHash, storedHash);
+  assert.deepEqual(values.vapidKeys, storedKeys);
+  assert.equal(updatedPush.getPublicKey(), storedKeys.publicKey);
+  assert.equal(updatedPush.vapidSubject, 'mailto:updates@example.com');
+  assert.deepEqual(updatedPush.subscriptions.get('player'), subscription);
+});
+
+test('persisted player sessions restore push identity without storing the raw secret', () => {
+  const values = {};
+  const settings = {
+    get: key => values[key],
+    set: (key, value) => { values[key] = value; }
+  };
+  const app = new PartyQuizApp();
+  app.homey = { settings };
+  app.playerSecrets = new Map();
+  app.playerSessions = {};
+  app._savePlayerSession('player', 'opaque-player-secret');
+
+  assert.equal(JSON.stringify(values.playerSessions).includes('opaque-player-secret'), false);
+  assert.equal(values.playerSessions.player.secretHash.length, 64);
+
+  const restartedApp = new PartyQuizApp();
+  restartedApp.homey = { settings };
+  restartedApp.playerSecrets = new Map();
+  restartedApp.playerSessions = restartedApp._loadPlayerSessions();
+  assert.equal(restartedApp._isValidPlayerSecret('player', 'opaque-player-secret'), true);
+  assert.equal(restartedApp._isValidPlayerSecret('player', 'wrong-secret'), false);
+});
+
+test('invalid settings cannot replace persisted values and valid VAPID contact updates live', t => {
+  const app = new PartyQuizApp();
+  app.userdataDir = createTempUserdata(t);
+  const values = {};
+  app.homey = { settings: {
+    get: key => values[key],
+    set: (key, value) => { values[key] = value; }
+  } };
+  app.log = () => {};
+  app.serverConfig = {
+    publicBaseUrl: 'https://quiz.example',
+    serverPort: 3456,
+    soundEnabled: true,
+    vapidSubject: 'mailto:old@example.com',
+    defaultQuizId: 'quiz'
+  };
+  app.quizzes = [{ id: 'quiz', title: 'Quiz' }];
+  let liveSubject = app.serverConfig.vapidSubject;
+  app.pushManager = {
+    vapidSubject: liveSubject,
+    setVapidSubject(subject) {
+      if (!PushManager.isValidVapidSubject(subject)) throw new Error('invalid subject');
+      liveSubject = subject;
+      this.vapidSubject = subject;
+    }
+  };
+
+  app._saveServerConfig({ vapidSubject: 'mailto:new@example.com' });
+  assert.equal(app.serverConfig.vapidSubject, 'mailto:new@example.com');
+  assert.equal(liveSubject, 'mailto:new@example.com');
+  assert.equal(values.vapidSubject, 'mailto:new@example.com');
+  const persisted = fs.readFileSync(path.join(app.userdataDir, 'server-config.json'), 'utf8');
+
+  assert.throws(
+    () => app._saveServerConfig({ vapidSubject: '' }),
+    /VAPID-subject/
+  );
+  assert.throws(
+    () => app._saveServerConfig({ publicBaseUrl: 'http://insecure.example' }),
+    /https/i
+  );
+  assert.throws(
+    () => app._saveServerConfig({ adminBaseUrl: 'http://192.168.178.67:3456/admin' }),
+    /zonder pad/i
+  );
+  assert.equal(app.serverConfig.vapidSubject, 'mailto:new@example.com');
+  assert.equal(values.vapidSubject, 'mailto:new@example.com');
+  assert.equal(fs.readFileSync(path.join(app.userdataDir, 'server-config.json'), 'utf8'), persisted);
+});
+
+test('standalone initial password does not replace persisted password across updates', t => {
+  const userdataDir = createTempUserdata(t);
+  const original = {
+    adminPasswordHash: { salt: 'preserved-salt', hash: 'a'.repeat(128) },
+    serverConfig: { publicBaseUrl: 'https://quiz.example' }
+  };
+  const settingsPath = path.join(userdataDir, 'homey-settings.json');
+  fs.writeFileSync(settingsPath, JSON.stringify(original), 'utf8');
+  const source = fs.readFileSync(path.join(__dirname, '..', 'standalone-runner.js'), 'utf8');
+  const sandbox = {
+    __dirname: path.join(__dirname, '..'),
+    console: { log() {}, error() {} },
+    process: {
+      pid: process.pid,
+      env: {
+        PARTY_QUIZ_ADMIN_PASSWORD: 'initial-environment-password',
+        PARTY_QUIZ_USERDATA_DIR: userdataDir
+      },
+      exit() {}
+    }
+  };
+  sandbox.global = sandbox;
+  sandbox.require = id => {
+    if (id === './app') {
+      return class PartyQuizApp {
+        async onInit() {}
+      };
+    }
+    return require(id);
+  };
+
+  vm.runInNewContext(source, sandbox);
+  assert.deepEqual(JSON.parse(fs.readFileSync(settingsPath, 'utf8')), original);
+});
+
+test('host applies and persists the saved sound setting', async () => {
+  const elements = new Map();
+  const requests = [];
+  const element = id => {
+    if (!elements.has(id)) {
+      elements.set(id, {
+        style: {}, hidden: false, textContent: '', innerHTML: '', href: '',
+        dataset: {}, value: '', classList: {
+          toggle() {}, add() {}, remove() {}
+        },
+        listeners: {},
+        addEventListener(name, listener) { this.listeners[name] = listener; }
+      });
+    }
+    return elements.get(id);
+  };
+  const socket = {
+    connected: true,
+    handlers: {},
+    emitted: [],
+    on(name, handler) { this.handlers[name] = handler; },
+    timeout() { return this; },
+    emit(event, payload, callback) { this.emitted.push({ event, payload, callback }); }
+  };
+  const context = {
+    io: () => socket,
+    console: { error() {}, log() {} },
+    alert() {},
+    fetch: async (url, options = {}) => {
+      requests.push([url, options]);
+      if (url === '/api/state') {
+        return {
+          ok: true,
+          async json() {
+            return {
+              phase: 'lobby', quizzes: [], quizId: null, playUrl: 'https://quiz.example/play',
+              leaderboard: [], stateRevision: 5, serverConfig: { soundEnabled: false }
+            };
+          }
+        };
+      }
+      if (url.startsWith('/api/qr')) {
+        return { ok: true, async json() { return { playUrl: 'https://quiz.example/play', qrDataUrl: 'data:image/png;base64,test' }; } };
+      }
+      return { ok: true, async json() { return {}; } };
+    },
+    setTimeout,
+    clearTimeout,
+    document: {
+      body: { classList: { toggle() {} } },
+      getElementById: element,
+      querySelectorAll: () => []
+    }
+  };
+  context.window = context;
+  context.window.addEventListener = () => {};
+  const source = fs.readFileSync(path.join(__dirname, '..', 'public', 'host', 'host.js'), 'utf8');
+  vm.runInNewContext(source, context);
+  await flush();
+  await flush();
+
+  assert.equal(element('btnToggleSound').textContent, '🔇 Geluid Uit');
+  await element('btnToggleSound').listeners.click({ currentTarget: element('btnToggleSound') });
+  await flush();
+  const save = requests.find(([url, options]) =>
+    url === '/api/settings' && options.method === 'POST'
+  );
+  assert.ok(save);
+  assert.equal(JSON.parse(save[1].body).soundEnabled, true);
+
+  element('btnNextQuestion').listeners.click();
+  element('btnNextQuestion').listeners.click();
+  assert.equal(socket.emitted.length, 1);
+  socket.emitted[0].callback(null, { success: true, state: {
+    phase: 'question', stateRevision: 6, serverConfig: { soundEnabled: true },
+    leaderboard: [], quizzes: [], quizId: null, playUrl: 'https://quiz.example/play',
+    question: { id: 'q', question: 'Vraag?', options: ['A', 'B', 'C', 'D'] }
+  } });
+  element('btnNextQuestion').listeners.click();
+  assert.equal(socket.emitted.length, 2);
+});
+
+test('deleting the last quiz clears the active quiz and timers', t => {
+  const app = new PartyQuizApp();
+  app.userdataDir = createTempUserdata(t);
+  app.quizzesFilePath = path.join(app.userdataDir, 'quizzes.json');
+  const values = {};
+  app.homey = { settings: {
+    get: key => values[key],
+    set: (key, value) => { values[key] = value; }
+  } };
+  app.log = () => {};
+  app.quizzes = [{ id: 'only', title: 'Enige quiz', questions: [
+    { id: 'q', question: 'Vraag?', options: ['A', 'B', 'C', 'D'], correctIndex: 0, timeLimit: 20 }
+  ] }];
+  app.serverConfig = { defaultQuizId: 'only' };
+  app.quizEngine = new QuizEngine({});
+  app.quizEngine.selectQuizForLobby(app.quizzes[0]);
+  app.quizEngine.nextStep();
+  app._saveServerConfig = () => {};
+
+  assert.equal(app._deleteQuiz('only'), true);
+  assert.deepEqual(app.quizzes, []);
+  assert.equal(app.quizEngine.activeQuiz, null);
+  assert.equal(app.quizEngine.phase, 'lobby');
+  assert.equal(app.quizEngine.tickInterval, null);
+  assert.equal(app.quizEngine.allAnsweredTimeout, null);
 });
 
 test('configured default quiz is selected when the app starts', async () => {

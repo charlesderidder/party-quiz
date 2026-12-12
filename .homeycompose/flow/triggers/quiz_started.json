@@ -1,10 +1,10 @@
 {
   "title": {
-    "nl": "Een nieuwe quiz start",
+    "nl": "Er is een nieuwe quiz gestart",
     "en": "A new quiz starts"
   },
   "hint": {
-    "nl": "Triggert zodra de host of een Flow een nieuwe quiz start.",
+    "nl": "Activeert zodra de host of een Flow een nieuwe quiz start.",
     "en": "Triggers when the host or a Flow starts a new quiz."
   },
   "tokens": [
@@ -12,7 +12,7 @@
       "name": "quiz_naam",
       "type": "string",
       "title": {
-        "nl": "Quiz naam",
+        "nl": "Quiznaam",
         "en": "Quiz name"
       },
       "example": "Vrijdagmiddag Borrel Quiz"
