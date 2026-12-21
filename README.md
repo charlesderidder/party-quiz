@@ -70,8 +70,9 @@ homey-party-quiz/
 ## Talen
 
 De Homey-app, Flow-kaarten, instellingen, webinterfaces en servermeldingen zijn beschikbaar
-in het Nederlands, Engels, Duits en Frans. De taal van Homey heeft voorrang; als die niet
-wordt ondersteund, gebruikt de app de browsertaal en valt daarna terug op Engels.
+in het Nederlands, Engels, Duits en Frans. Kies in de app-instellingen een vaste taal voor
+de quizpagina's, onafhankelijk van Homey. In de automatische stand volgt de app de Homey-taal;
+als die niet wordt ondersteund, gebruikt de app de browsertaal en valt daarna terug op Engels.
 Het voorbeeldquizbestand wordt eveneens in de gekozen taal aangeboden. Zelf toegevoegde
 quizinhoud wordt niet automatisch vertaald.
 

@@ -31,11 +31,13 @@ function createSettingsPage({ standalone = false, failSettings = false } = {}) {
   }
 
   const calls = [];
+  const location = { reloadCount: 0, reload() { this.reloadCount++; } };
   const config = {
     publicBaseUrl: 'https://quiz.example',
     adminBaseUrl: 'http://192.168.178.67:3456',
     serverPort: 3456,
-    vapidSubject: 'mailto:test@example.com', soundEnabled: true, defaultQuizId: 'two'
+    vapidSubject: 'mailto:test@example.com', soundEnabled: true, defaultQuizId: 'two',
+    appLanguage: ''
   };
   const quizzes = [{ id: 'one', title: 'Eerste quiz' }, { id: 'two', title: 'Tweede quiz' }];
   const settings = {
@@ -60,6 +62,7 @@ function createSettingsPage({ standalone = false, failSettings = false } = {}) {
   };
   const context = {
     document: { getElementById: element, createElement: () => ({}), head: { appendChild() {} } },
+    location,
     confirm: () => true,
     homeyScriptFailed: standalone,
     fetch: async (url, options) => {
@@ -73,7 +76,7 @@ function createSettingsPage({ standalone = false, failSettings = false } = {}) {
   const script = html.match(/<script>\s*([\s\S]*?)<\/script>/);
   assert.ok(script, 'Settings script ontbreekt');
   vm.runInNewContext(script[1], context);
-  return { context, homey, calls, element };
+  return { context, homey, calls, element, location };
 }
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
@@ -142,6 +145,7 @@ test('Homey settings view becomes ready and uses its API for loading and saving'
   assert.equal(page.calls[0], 'ready');
   assert.ok(page.calls.some(call => Array.isArray(call) && call[1] === '/settings/access'));
   assert.equal(page.element('selectDefaultQuiz').value, 'two');
+  assert.equal(page.element('selectAppLanguage').value, '');
   assert.equal(page.element('inputPublicUrl').value, 'https://quiz.example');
   assert.equal(page.element('inputAdminBaseUrl').value, 'http://192.168.178.67:3456');
   assert.equal(page.element('linkAdmin').href, 'http://192.168.178.67:3456/admin');
@@ -149,6 +153,7 @@ test('Homey settings view becomes ready and uses its API for loading and saving'
   await page.element('btnSaveAll').listeners.click();
   const save = page.calls.find(call => Array.isArray(call) && call[0] === 'POST' && call[1] === '/settings');
   assert.equal(save[2].defaultQuizId, 'one');
+  assert.equal(save[2].appLanguage, '');
   assert.equal(save[2].adminBaseUrl, 'http://192.168.178.67:3456');
   await page.element('btnTestPush').listeners.click();
   assert.ok(page.calls.some(call => Array.isArray(call) && call[1] === '/settings/push/test'));
@@ -156,6 +161,17 @@ test('Homey settings view becomes ready and uses its API for loading and saving'
   assert.ok(page.calls.some(call => Array.isArray(call) && call[1] === '/settings/push/regenerate'));
   page.element('linkAdmin').listeners.click({ preventDefault() {} });
   assert.ok(page.calls.some(call => Array.isArray(call) && call[1] === 'http://192.168.178.67:3456/admin'));
+});
+
+test('Homey app settings save a language override and reload the settings page', async () => {
+  const page = createSettingsPage();
+  page.context.onHomeyReady(page.homey);
+  await flush();
+  page.element('selectAppLanguage').value = 'nl';
+  await page.element('btnSaveAll').listeners.click();
+  const save = page.calls.find(call => Array.isArray(call) && call[0] === 'POST' && call[1] === '/settings');
+  assert.equal(save[2].appLanguage, 'nl');
+  assert.equal(page.location.reloadCount, 1);
 });
 
 test('Homey API failures are displayed rather than using the standalone API', async () => {
@@ -215,6 +231,35 @@ test('configured default quiz survives loading server settings', t => {
   const config = app._loadServerConfig();
   assert.equal(config.defaultQuizId, 'two');
   assert.equal(stored.serverConfig.defaultQuizId, 'two');
+});
+
+test('app language override persists, takes precedence, and rejects unsupported values', t => {
+  const app = new PartyQuizApp();
+  app.userdataDir = createTempUserdata(t);
+  const stored = { serverConfig: { appLanguage: 'nl' } };
+  app.homey = {
+    settings: {
+      get: key => stored[key],
+      set: (key, value) => { stored[key] = value; }
+    },
+    i18n: { getLanguage: () => 'en-US' }
+  };
+  app.log = () => {};
+  app.serverConfig = app._loadServerConfig();
+  assert.equal(app._getAppLanguage(), 'nl');
+
+  app._saveServerConfig({ appLanguage: 'fr-FR' });
+  assert.equal(app.serverConfig.appLanguage, 'fr');
+  assert.equal(stored.serverConfig.appLanguage, 'fr');
+  assert.equal(JSON.parse(fs.readFileSync(
+    path.join(app.userdataDir, 'server-config.json'),
+    'utf8'
+  )).appLanguage, 'fr');
+
+  app._saveServerConfig({ appLanguage: '' });
+  assert.equal(app._getAppLanguage(), 'en');
+  assert.throws(() => app._saveServerConfig({ appLanguage: 'es' }), /app-taal/);
+  assert.equal(app.serverConfig.appLanguage, '');
 });
 
 test('platform runtime PORT cannot replace or reuse the persisted webserver port', t => {

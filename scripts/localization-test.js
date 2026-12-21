@@ -62,6 +62,20 @@ test('settings and server messages are translated in all supported UI languages'
     const i18n = await loadTranslations(`${locale}-${locale.toUpperCase()}`);
     assert.equal(i18n.t('🔒 Beheerderswachtwoord'), translated);
   }
+  const languageLabels = {
+    nl: ['🌐 App-taal', 'Automatisch (Homey / browser)', ['Nederlands', 'Engels', 'Duits', 'Frans']],
+    en: ['🌐 App language', 'Automatic (Homey / browser)', ['Dutch', 'English', 'German', 'French']],
+    de: ['🌐 App-Sprache', 'Automatisch (Homey / Browser)', ['Niederländisch', 'Englisch', 'Deutsch', 'Französisch']],
+    fr: ['🌐 Langue de l’application', 'Automatique (Homey / navigateur)', ['Néerlandais', 'Anglais', 'Allemand', 'Français']]
+  };
+  for (const [locale, [title, automatic, languageNames]] of Object.entries(languageLabels)) {
+    const i18n = await loadTranslations(`${locale}-${locale.toUpperCase()}`);
+    assert.equal(i18n.t('🌐 App-taal'), title);
+    assert.equal(i18n.t('Automatisch (Homey / browser)'), automatic);
+    for (const [index, source] of ['Nederlands', 'Engels', 'Duits', 'Frans'].entries()) {
+      assert.equal(i18n.t(source), languageNames[index]);
+    }
+  }
 
   const german = await loadTranslations('de-DE');
   assert.equal(
@@ -94,6 +108,7 @@ test('settings and server messages are translated in all supported UI languages'
 
 test('Homey language detection supports Dutch, English, German, and French locales', () => {
   const app = new PartyQuizApp();
+  app.serverConfig = { appLanguage: '' };
   for (const [locale, expected] of [
     ['nl-NL', 'nl'],
     ['en-GB', 'en'],
@@ -104,6 +119,10 @@ test('Homey language detection supports Dutch, English, German, and French local
     app.homey = { i18n: { getLanguage: () => locale } };
     assert.equal(app._getAppLanguage(), expected);
   }
+  app.serverConfig.appLanguage = 'nl';
+  app.homey = { i18n: { getLanguage: () => 'en-US' } };
+  assert.equal(app._getAppLanguage(), 'nl');
+  app.serverConfig.appLanguage = '';
   app.homey = {};
   assert.equal(app._getAppLanguage(), null);
 });
@@ -112,6 +131,7 @@ test('locale and sample endpoints honor Homey and browser language preferences',
   let homeyLanguage = null;
   const app = new PartyQuizApp();
   app.homey = { i18n: { getLanguage: () => homeyLanguage } };
+  app.serverConfig = { appLanguage: '' };
   app.log = () => {};
   await app._startWebServer({ host: '127.0.0.1', port: 0 });
   t.after(() => app.io.close());
@@ -127,6 +147,16 @@ test('locale and sample endpoints honor Homey and browser language preferences',
   response = await fetch(`${baseUrl}/api/i18n`, { headers: { 'Accept-Language': 'fr-CH,fr;q=0.9' } });
   assert.deepEqual(await response.json(), { language: 'fr' });
 
+  app.serverConfig.appLanguage = 'nl';
+  homeyLanguage = 'en-US';
+  response = await fetch(`${baseUrl}/api/i18n?language=fr-FR`);
+  assert.deepEqual(await response.json(), { language: 'nl' });
+  response = await fetch(`${baseUrl}/api/samples/json`, { headers: { 'Accept-Language': 'de-DE' } });
+  assert.match(response.headers.get('content-disposition'), /party-quiz-sample-nl\.json/);
+  assert.equal((await response.json()).title, 'Voorbeeldquiz');
+
+  app.serverConfig.appLanguage = '';
+  homeyLanguage = null;
   response = await fetch(`${baseUrl}/api/samples/json`, { headers: { 'Accept-Language': 'de-DE' } });
   assert.match(response.headers.get('content-disposition'), /party-quiz-sample-de\.json/);
   assert.equal((await response.json()).title, 'Party-Quiz-Beispiel');

@@ -131,6 +131,20 @@
       </div>
       <div id="passwordMessage" role="status"></div>
     </section>
+    <section class="glass-card settings-section">
+      <h2>🌐 App-taal</h2>
+      <p class="field-hint">Kies een vaste taal voor de quizpagina's. Automatisch volgt Homey, en anders de browser. Ververs andere open quizpagina's na een wijziging.</p>
+      <div class="field-row">
+        <label class="field-label" for="selectAppLanguage">Taal van Party Quiz</label>
+        <select id="selectAppLanguage" class="input-homey">
+          <option value="">Automatisch (Homey / browser)</option>
+          <option value="nl">Nederlands</option>
+          <option value="en">Engels</option>
+          <option value="de">Duits</option>
+          <option value="fr">Frans</option>
+        </select>
+      </div>
+    </section>
     <div class="info-callout">
       <strong>🔒 Web Push gebruikt HTTPS</strong><br />
       Browsers staan Service Workers en Web Push alleen toe via HTTPS (of <code>localhost</code>).
@@ -303,6 +317,7 @@
         document.getElementById('lanIpValue').textContent = settings.detectedLanIp || 'onbekend';
         document.getElementById('inputPort').value =
           cfg.serverPort || settings.runtimeServerPort || 3456;
+        document.getElementById('selectAppLanguage').value = cfg.appLanguage || '';
         document.getElementById('pushSubCount').textContent = settings.subscriptionCount || 0;
         document.getElementById('chkSound').checked = cfg.soundEnabled !== false;
         document.getElementById('linkOverview').href =
@@ -353,6 +368,10 @@
 
     document.getElementById('btnSaveAll').addEventListener('click', async () => {
       const msg = document.getElementById('settingsSavedMsg');
+      const selectedLanguage = document.getElementById('selectAppLanguage').value;
+      const previousLanguage =
+        (settingsData && settingsData.serverConfig && settingsData.serverConfig.appLanguage) || '';
+      const languageChanged = selectedLanguage !== previousLanguage;
       msg.style.color = 'var(--homey-green)';
       msg.textContent = 'Bezig met opslaan…';
       try {
@@ -365,9 +384,14 @@
             serverPort: Number(document.getElementById('inputPort').value) || 3456,
             vapidSubject: document.getElementById('inputVapidSubject').value.trim(),
             soundEnabled: document.getElementById('chkSound').checked,
-            defaultQuizId: document.getElementById('selectDefaultQuiz').value
+            defaultQuizId: document.getElementById('selectDefaultQuiz').value,
+            appLanguage: selectedLanguage
           })
         });
+        if (languageChanged) {
+          window.location.reload();
+          return;
+        }
         msg.textContent = '✅ Instellingen opgeslagen in Homey.settings.';
         await loadAll();
       } catch (err) {

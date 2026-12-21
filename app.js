@@ -310,7 +310,8 @@ class PartyQuizApp extends Homey.App {
       serverPort: contaminatedPort ? 3456 : configuredServerPort,
       soundEnabled: saved.soundEnabled !== undefined ? Boolean(saved.soundEnabled) : true,
       vapidSubject,
-      defaultQuizId: typeof saved.defaultQuizId === 'string' ? saved.defaultQuizId : ''
+      defaultQuizId: typeof saved.defaultQuizId === 'string' ? saved.defaultQuizId : '',
+      appLanguage: normalizeLanguage(saved.appLanguage) || ''
     };
     this._persistServerConfig(config);
     this.homey.settings.set('serverConfig', config);
@@ -344,6 +345,8 @@ class PartyQuizApp extends Homey.App {
   }
 
   _getAppLanguage() {
+    const configuredLanguage = normalizeLanguage(this.serverConfig && this.serverConfig.appLanguage);
+    if (configuredLanguage) return configuredLanguage;
     try {
       const getLanguage = this.homey && this.homey.i18n && this.homey.i18n.getLanguage;
       if (typeof getLanguage !== 'function') return null;
@@ -369,7 +372,7 @@ class PartyQuizApp extends Homey.App {
     }
     const allowed = [
       'publicBaseUrl', 'adminBaseUrl', 'serverPort', 'soundEnabled',
-      'vapidSubject', 'defaultQuizId'
+      'vapidSubject', 'defaultQuizId', 'appLanguage'
     ];
     const updates = Object.fromEntries(allowed.filter(key => Object.prototype.hasOwnProperty.call(newPartial, key))
       .map(key => [key, newPartial[key]]));
@@ -421,6 +424,13 @@ class PartyQuizApp extends Homey.App {
     if (Object.prototype.hasOwnProperty.call(updates, 'soundEnabled') &&
         typeof updates.soundEnabled !== 'boolean') {
       throw new Error('Ongeldige geluidsinstelling.');
+    }
+    if (Object.prototype.hasOwnProperty.call(updates, 'appLanguage')) {
+      if (typeof updates.appLanguage !== 'string') throw new Error('Ongeldige app-taal.');
+      const language = updates.appLanguage.trim();
+      const normalizedLanguage = language ? normalizeLanguage(language) : '';
+      if (language && !normalizedLanguage) throw new Error('Ongeldige app-taal.');
+      updates.appLanguage = normalizedLanguage || '';
     }
     if (Object.prototype.hasOwnProperty.call(updates, 'vapidSubject')) {
       if (!PushManager.isValidVapidSubject(updates.vapidSubject)) {

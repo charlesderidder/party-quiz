@@ -1,4 +1,5 @@
 {
+  "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "dev.charlesderidder.partyquiz",
   "version": "1.0.2",
   "compatibility": ">=12.3.0",
@@ -100,7 +101,6 @@
   "flow": {
     "triggers": [
       {
-        "id": "player_answered_correct",
         "title": {
           "nl": "Een speler heeft correct geantwoord",
           "en": "A player answered correctly",
@@ -163,10 +163,10 @@
             },
             "example": "Vrijdagmiddag Borrel Quiz"
           }
-        ]
+        ],
+        "id": "player_answered_correct"
       },
       {
-        "id": "player_answered_wrong",
         "title": {
           "nl": "Een speler heeft onjuist geantwoord",
           "en": "A player answered incorrectly",
@@ -229,10 +229,10 @@
             },
             "example": "Vrijdagmiddag Borrel Quiz"
           }
-        ]
+        ],
+        "id": "player_answered_wrong"
       },
       {
-        "id": "player_entered_top3",
         "title": {
           "nl": "Een speler komt in de top 3",
           "en": "A player is in the top 3",
@@ -301,10 +301,10 @@
             },
             "example": "Vrijdagmiddag Borrel Quiz"
           }
-        ]
+        ],
+        "id": "player_entered_top3"
       },
       {
-        "id": "player_is_first",
         "title": {
           "nl": "Een speler staat op de eerste plaats",
           "en": "A player is in 1st place",
@@ -367,10 +367,10 @@
             },
             "example": "Vrijdagmiddag Borrel Quiz"
           }
-        ]
+        ],
+        "id": "player_is_first"
       },
       {
-        "id": "player_left_top3",
         "title": {
           "nl": "Een speler valt buiten de top 3",
           "en": "A player falls outside the top 3",
@@ -433,10 +433,10 @@
             },
             "example": "Vrijdagmiddag Borrel Quiz"
           }
-        ]
+        ],
+        "id": "player_left_top3"
       },
       {
-        "id": "player_rank_up",
         "title": {
           "nl": "Een speler stijgt op de ranglijst",
           "en": "A player moved up in rank",
@@ -499,10 +499,10 @@
             },
             "example": "Vrijdagmiddag Borrel Quiz"
           }
-        ]
+        ],
+        "id": "player_rank_up"
       },
       {
-        "id": "player_won",
         "title": {
           "nl": "Een speler wint de quiz",
           "en": "A player has won the quiz",
@@ -571,10 +571,10 @@
             },
             "example": "Vrijdagmiddag Borrel Quiz"
           }
-        ]
+        ],
+        "id": "player_won"
       },
       {
-        "id": "question_asked",
         "title": {
           "nl": "Een nieuwe vraag wordt gesteld",
           "en": "A new question is asked",
@@ -621,10 +621,10 @@
             },
             "example": "Vrijdagmiddag Borrel Quiz"
           }
-        ]
+        ],
+        "id": "question_asked"
       },
       {
-        "id": "question_time_up",
         "title": {
           "nl": "De tijd voor een vraag is verstreken",
           "en": "Time for a question is up",
@@ -671,10 +671,10 @@
             },
             "example": "Vrijdagmiddag Borrel Quiz"
           }
-        ]
+        ],
+        "id": "question_time_up"
       },
       {
-        "id": "quiz_finished",
         "title": {
           "nl": "De quiz is afgelopen",
           "en": "The quiz has finished",
@@ -699,10 +699,10 @@
             },
             "example": "Vrijdagmiddag Borrel Quiz"
           }
-        ]
+        ],
+        "id": "quiz_finished"
       },
       {
-        "id": "quiz_started",
         "title": {
           "nl": "Er is een nieuwe quiz gestart",
           "en": "A new quiz starts",
@@ -727,12 +727,12 @@
             },
             "example": "Vrijdagmiddag Borrel Quiz"
           }
-        ]
+        ],
+        "id": "quiz_started"
       }
     ],
     "conditions": [
       {
-        "id": "did_player_rank_up",
         "title": {
           "nl": "Speler !{{is|is niet}} gestegen op de ranglijst",
           "en": "Player !{{did|did not}} move up in rank",
@@ -762,10 +762,10 @@
               "fr": "S?lectionner un joueur ou utiliser le contexte du d?clencheur"
             }
           }
-        ]
+        ],
+        "id": "did_player_rank_up"
       },
       {
-        "id": "is_last_answer_correct",
         "title": {
           "nl": "Laatste antwoord van speler !{{was|was niet}} goed",
           "en": "Last answer of player !{{was|was not}} correct",
@@ -795,10 +795,10 @@
               "fr": "S?lectionner un joueur ou utiliser le contexte du d?clencheur"
             }
           }
-        ]
+        ],
+        "id": "is_last_answer_correct"
       },
       {
-        "id": "is_last_answer_missing",
         "title": {
           "nl": "Speler !{{heeft geen|heeft wel een}} antwoord gegeven",
           "en": "Player !{{did not|did}} answer",
@@ -834,10 +834,10 @@
               "fr": "S?lectionner un joueur ou utiliser le contexte du d?clencheur"
             }
           }
-        ]
+        ],
+        "id": "is_last_answer_missing"
       },
       {
-        "id": "is_last_answer_wrong",
         "title": {
           "nl": "Laatste antwoord van speler !{{was|was niet}} fout",
           "en": "Last answer of player !{{was|was not}} wrong",
@@ -867,10 +867,10 @@
               "fr": "S?lectionner un joueur ou utiliser le contexte du d?clencheur"
             }
           }
-        ]
+        ],
+        "id": "is_last_answer_wrong"
       },
       {
-        "id": "is_player_first",
         "title": {
           "nl": "Speler !{{staat|staat niet}} op de eerste plaats",
           "en": "Player !{{is|is not}} in 1st place",
@@ -900,10 +900,10 @@
               "fr": "S?lectionner un joueur ou utiliser le contexte du d?clencheur"
             }
           }
-        ]
+        ],
+        "id": "is_player_first"
       },
       {
-        "id": "is_player_in_top3",
         "title": {
           "nl": "Speler !{{zit|zit niet}} in de top 3",
           "en": "Player !{{is|is not}} in the top 3",
@@ -933,10 +933,10 @@
               "fr": "S?lectionner un joueur ou utiliser le contexte du d?clencheur"
             }
           }
-        ]
+        ],
+        "id": "is_player_in_top3"
       },
       {
-        "id": "is_player_outside_top3",
         "title": {
           "nl": "Speler !{{staat|staat niet}} buiten de top 3",
           "en": "Player !{{is|is not}} outside the top 3",
@@ -966,10 +966,10 @@
               "fr": "S?lectionner un joueur ou utiliser le contexte du d?clencheur"
             }
           }
-        ]
+        ],
+        "id": "is_player_outside_top3"
       },
       {
-        "id": "is_player_winner",
         "title": {
           "nl": "Speler !{{is|is niet}} de winnaar",
           "en": "Player !{{is|is not}} the winner",
@@ -999,12 +999,12 @@
               "fr": "S?lectionner un joueur ou utiliser le contexte du d?clencheur"
             }
           }
-        ]
+        ],
+        "id": "is_player_winner"
       }
     ],
     "actions": [
       {
-        "id": "give_bonus_points",
         "title": {
           "nl": "Geef een speler bonuspunten",
           "en": "Give player bonus points",
@@ -1053,10 +1053,10 @@
               "fr": "Ex. : 250"
             }
           }
-        ]
+        ],
+        "id": "give_bonus_points"
       },
       {
-        "id": "next_question",
         "title": {
           "nl": "Ga naar de volgende vraag",
           "en": "Go to the next question",
@@ -1068,10 +1068,10 @@
           "en": "Advances immediately to the next question or leaderboard podium.",
           "de": "Wechselt sofort zur n?chsten Frage oder zum Zwischenstand-Podium.",
           "fr": "Passe imm?diatement ? la question suivante ou au podium du classement."
-        }
+        },
+        "id": "next_question"
       },
       {
-        "id": "send_push_all",
         "title": {
           "nl": "Stuur een webpushmelding naar alle spelers",
           "en": "Send web-push notification to all players",
@@ -1101,10 +1101,10 @@
               "fr": "Ex. : place ? la manche finale !"
             }
           }
-        ]
+        ],
+        "id": "send_push_all"
       },
       {
-        "id": "send_push_player",
         "title": {
           "nl": "Stuur een webpushmelding naar een speler",
           "en": "Send web-push notification to a player",
@@ -1150,10 +1150,10 @@
               "fr": "Ex. : bravo, vous ?tes en t?te !"
             }
           }
-        ]
+        ],
+        "id": "send_push_player"
       },
       {
-        "id": "send_timeline_message",
         "title": {
           "nl": "Plaats een bericht op de Homey-tijdlijn",
           "en": "Post a message to the Homey Timeline",
@@ -1183,10 +1183,10 @@
               "fr": "Ex. : le quiz commence maintenant !"
             }
           }
-        ]
+        ],
+        "id": "send_timeline_message"
       },
       {
-        "id": "start_quiz",
         "title": {
           "nl": "Start een quiz",
           "en": "Start a quiz",
@@ -1216,7 +1216,8 @@
               "fr": "Choisir un quiz enregistr?"
             }
           }
-        ]
+        ],
+        "id": "start_quiz"
       }
     ]
   }
