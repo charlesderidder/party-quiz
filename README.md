@@ -75,6 +75,8 @@ de quizpagina's, onafhankelijk van Homey. In de automatische stand volgt de app 
 als die niet wordt ondersteund, gebruikt de app de browsertaal en valt daarna terug op Engels.
 Het voorbeeldquizbestand wordt eveneens in de gekozen taal aangeboden. Zelf toegevoegde
 quizinhoud wordt niet automatisch vertaald.
+De instellingenweergave binnen Homey en de Homey Flow-kaarten volgen de Homey-taal;
+de vaste app-taal geldt voor de quizwebpagina's en voorbeeldbestanden.
 
 ---
 

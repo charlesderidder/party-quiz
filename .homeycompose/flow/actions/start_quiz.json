@@ -3,13 +3,13 @@
     "nl": "Start een quiz",
     "en": "Start a quiz",
     "de": "Ein Quiz starten",
-    "fr": "D?marrer un quiz"
+    "fr": "Démarrer un quiz"
   },
   "titleFormatted": {
     "nl": "Start quiz [[quiz_naam]]",
     "en": "Start quiz [[quiz_naam]]",
     "de": "Quiz [[quiz_naam]] starten",
-    "fr": "D?marrer le quiz [[quiz_naam]]"
+    "fr": "Démarrer le quiz [[quiz_naam]]"
   },
   "args": [
     {
@@ -24,8 +24,8 @@
       "placeholder": {
         "nl": "Kies een opgeslagen quiz",
         "en": "Choose a saved quiz",
-        "de": "Gespeichertes Quiz ausw?hlen",
-        "fr": "Choisir un quiz enregistr?"
+        "de": "Gespeichertes Quiz auswählen",
+        "fr": "Choisir un quiz enregistré"
       }
     }
   ]

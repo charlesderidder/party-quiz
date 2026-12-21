@@ -2,7 +2,7 @@
   "title": {
     "nl": "Een speler valt buiten de top 3",
     "en": "A player falls outside the top 3",
-    "de": "Ein Spieler f?llt aus den Top 3",
+    "de": "Ein Spieler fällt aus den Top 3",
     "fr": "Un joueur sort du Top 3"
   },
   "tokens": [
@@ -46,7 +46,7 @@
         "nl": "Vorige positie",
         "en": "Previous position",
         "de": "Vorherige Platzierung",
-        "fr": "Position pr?c?dente"
+        "fr": "Position précédente"
       },
       "example": 3
     },

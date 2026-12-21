@@ -586,7 +586,7 @@
     'Draai je Homey Self-Hosted Server achter een reverse proxy met Let\'s Encrypt-certificaat (Nginx Proxy Manager, Caddy, Synology Application Portal, Traefik)? Vul dan hieronder de publieke HTTPS-URL in. De QR-code op': 'Running Homey Self-Hosted Server behind a reverse proxy with a Let\'s Encrypt certificate (Nginx Proxy Manager, Caddy, Synology Application Portal, or Traefik)? Enter the public HTTPS URL below. The QR code at',
     'en de push-abonnementen gebruiken automatisch deze URL.': 'and push subscriptions will use this URL automatically.',
     'Laat de URL leeg om automatisch het lokale IP-adres van de Homey SHS te gebruiken (bijv.': 'Leave the URL blank to use the local IP address of the Homey SHS automatically (for example,',
-    'op. Vanaf seconde 2 tot en met de maximale antwoordtijd (standaard 20 seconden) loopt de score lineair af naar': 'points. From second 2 until the answer time limit (20 seconds by default), the score decreases linearly to',
+    'op. Vanaf seconde 2 tot en met de maximale antwoordtijd (standaard 20 seconden) loopt de score lineair af naar': 'as the maximum score. From second 2 until the answer time limit (20 seconds by default), the score decreases linearly to',
     '❌ Het interne IP-adres is niet beschikbaar.': '❌ The internal IP address is not available.',
     'Party Quiz — App Instellingen': 'Party Quiz — App Settings',
     'Server-URL • HTTPS Reverse Proxy • Web Push (VAPID) • Geluid': 'Server URL • HTTPS reverse proxy • Web Push (VAPID) • Sound',
@@ -1299,9 +1299,9 @@
       'VAPID-Schlüssel werden beim ersten Start automatisch erstellt und sicher gespeichert in',
       'Les clés VAPID sont générées automatiquement au premier démarrage et stockées en toute sécurité dans'
     ],
-    'points. From second 2 until the answer time limit (20 seconds by default), the score decreases linearly to': [
-      'Punkte. Ab Sekunde 2 sinkt die Punktzahl bis zum Ende der Antwortzeit (standardmäßig 20 Sekunden) linear auf',
-      'points. À partir de la deuxième seconde et jusqu’à la fin du délai (20 secondes par défaut), le score diminue de façon linéaire jusqu’à'
+    'as the maximum score. From second 2 until the answer time limit (20 seconds by default), the score decreases linearly to': [
+      'als Höchstpunktzahl. Ab Sekunde 2 sinkt die Punktzahl bis zum Ende der Antwortzeit (standardmäßig 20 Sekunden) linear auf',
+      'au maximum. À partir de la deuxième seconde et jusqu’à la fin du délai (20 secondes par défaut), le score diminue de façon linéaire jusqu’à'
     ],
     '🔔 Tip: Allow': ['🔔 Tipp: Erlaube', '🔔 Conseil : autorisez'],
     'on your phone to receive your score and the Top 3 as a push notification after each round!': [
@@ -1568,7 +1568,7 @@
         'Back-up terugzetten': 'Backup restore failed',
         'Instellingen laden': 'Loading settings failed'
       };
-      return `❌ ${actions[match[1]]}: ${match[2]}`;
+      return `❌ ${actions[match[1]]}: ${translateEnglish(match[2])}`;
     }
     match = value.match(/^❌ (.+): (.+)$/);
     if (match) {
@@ -1600,7 +1600,7 @@
     }
     match = english.match(/^❌ (.+ failed): (.+)$/);
     if (match) {
-      const action = dictionary[`${match[1]}:`] || match[1];
+      const action = (dictionary[`${match[1]}:`] || match[1]).replace(/:$/, '');
       const detail = dictionary[match[2]] || match[2];
       return `❌ ${action}: ${detail}`;
     }

@@ -42,6 +42,12 @@ function checkFlowTranslations(value, location) {
         typeof value[locale] === 'string' && value[locale].trim().length > 0,
         `${location}: ${locale} translation is required.`
       );
+      if (typeof value[locale] === 'string') {
+        check(
+          !/\p{L}\?\p{L}/u.test(value[locale]) && !value[locale].includes('\uFFFD'),
+          `${location}: ${locale} translation contains corrupted characters.`
+        );
+      }
     }
   }
   for (const [key, child] of Object.entries(value)) {
@@ -100,6 +106,7 @@ if (manifest) {
       `app.json: description.${locale} must be one short sentence (maximum 120 characters).`
     );
   }
+  checkFlowTranslations(manifest.description, 'app.json.description');
   checkFlowTranslations(manifest.flow, 'app.json.flow');
 
   const authorEmail = manifest.author?.email;
@@ -237,14 +244,25 @@ const localizedPages = [
   'public/login.html',
   'public/admin/index.html',
   'public/host/index.html',
-  'public/play/index.html',
-  'settings/index.html'
+  'public/play/index.html'
 ];
 for (const page of localizedPages) {
   check(
     /<script\b[^>]*src=["']\/i18n\.js["']/i.test(readText(page)),
     `${page} must load the shared English translation script.`
   );
+}
+const settingsHtml = readText('settings/index.html');
+const settingsKeys = [...settingsHtml.matchAll(/data-i18n="settings\.([^"]+)"/g)].map(match => match[1]);
+check(settingsKeys.length > 0, 'settings/index.html must use Homey translation keys.');
+for (const locale of ['nl', 'en', 'de', 'fr']) {
+  const localeData = readJson(`locales/${locale}.json`);
+  for (const key of settingsKeys) {
+    check(
+      typeof localeData?.settings?.[key] === 'string' && localeData.settings[key].trim().length > 0,
+      `locales/${locale}.json: settings.${key} is required.`
+    );
+  }
 }
 check(
   /localizedTranslations\s*=\s*\{\s*de:\s*\{/s.test(translations) &&

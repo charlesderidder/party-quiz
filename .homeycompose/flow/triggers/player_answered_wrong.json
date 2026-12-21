@@ -3,7 +3,7 @@
     "nl": "Een speler heeft onjuist geantwoord",
     "en": "A player answered incorrectly",
     "de": "Ein Spieler hat falsch geantwortet",
-    "fr": "Un joueur a r?pondu incorrectement"
+    "fr": "Un joueur a répondu incorrectement"
   },
   "tokens": [
     {
@@ -46,7 +46,7 @@
         "nl": "Vorige positie",
         "en": "Previous position",
         "de": "Vorherige Platzierung",
-        "fr": "Position pr?c?dente"
+        "fr": "Position précédente"
       },
       "example": 3
     },

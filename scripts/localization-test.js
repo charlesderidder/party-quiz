@@ -75,6 +75,14 @@ test('settings and server messages are translated in all supported UI languages'
     for (const [index, source] of ['Nederlands', 'Engels', 'Duits', 'Frans'].entries()) {
       assert.equal(i18n.t(source), languageNames[index]);
     }
+    for (const [locale, expected] of Object.entries({
+      en: '❌ Saving failed: Invalid public HTTPS URL.',
+      de: '❌ Speichern fehlgeschlagen: Ungültige öffentliche HTTPS-URL.',
+      fr: '❌ Échec de l’enregistrement : URL HTTPS publique non valide.'
+    })) {
+      const i18n = await loadTranslations(`${locale}-${locale.toUpperCase()}`);
+      assert.equal(i18n.t('❌ Opslaan mislukt: Ongeldige publieke HTTPS-URL.'), expected);
+    }
   }
 
   const german = await loadTranslations('de-DE');
@@ -104,6 +112,22 @@ test('settings and server messages are translated in all supported UI languages'
     french.t(reverseProxyHint),
     '). Homey Self-Hosted Server fonctionne derrière un proxy inverse avec un certificat Let’s Encrypt (Nginx Proxy Manager, Caddy, Synology Application Portal, Traefik) ? Saisissez ci-dessous l’URL HTTPS publique. Le code QR sur'
   );
+});
+
+test('Homey settings translation keys exist in every supported locale', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'settings', 'index.html'), 'utf8');
+  const keys = [...html.matchAll(/data-i18n="settings\.([^"]+)"/g)].map(match => match[1]);
+  assert.ok(keys.length > 30);
+  const dutch = require('../locales/nl.json').settings;
+  for (const locale of ['nl', 'en', 'de', 'fr']) {
+    const settings = require(`../locales/${locale}.json`).settings;
+    assert.deepEqual(Object.keys(settings).sort(), Object.keys(dutch).sort());
+    for (const key of keys) {
+      assert.equal(typeof settings[key], 'string', `${locale}: settings.${key}`);
+      assert.ok(settings[key].trim(), `${locale}: settings.${key}`);
+    }
+  }
+  assert.equal(require('../locales/en.json').settings.newPassword, 'New administrator password');
 });
 
 test('Homey language detection supports Dutch, English, German, and French locales', () => {

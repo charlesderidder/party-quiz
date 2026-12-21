@@ -1,6 +1,6 @@
 {
   "name": "dev.charlesderidder.partyquiz",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Party Quiz - Realtime groepsquiz voor Homey Self-Hosted Server (SDK v3)",
   "main": "app.js",
   "scripts": {

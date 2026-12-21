@@ -2,14 +2,14 @@
   "title": {
     "nl": "De tijd voor een vraag is verstreken",
     "en": "Time for a question is up",
-    "de": "Die Zeit f?r eine Frage ist abgelaufen",
-    "fr": "Le temps imparti ? la question est ?coul?"
+    "de": "Die Zeit für eine Frage ist abgelaufen",
+    "fr": "Le temps imparti à la question est écoulé"
   },
   "hint": {
     "nl": "Activeert wanneer de afteltimer nul bereikt of iedereen heeft geantwoord.",
     "en": "Triggers when the countdown timer reaches 0 or all players have answered.",
-    "de": "Wird ausgel?st, wenn der Countdown null erreicht oder alle Spieler geantwortet haben.",
-    "fr": "Se d?clenche lorsque le compte ? rebours atteint z?ro ou que tous les joueurs ont r?pondu."
+    "de": "Wird ausgelöst, wenn der Countdown null erreicht oder alle Spieler geantwortet haben.",
+    "fr": "Se déclenche lorsque le compte à rebours atteint zéro ou que tous les joueurs ont répondu."
   },
   "tokens": [
     {
@@ -30,7 +30,7 @@
         "nl": "Vraagnummer",
         "en": "Question number",
         "de": "Fragennummer",
-        "fr": "Num?ro de la question"
+        "fr": "Numéro de la question"
       },
       "example": 1
     },

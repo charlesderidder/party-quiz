@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "dev.charlesderidder.partyquiz",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -17,7 +17,7 @@
     "nl": "Breng de quizavond naar je woonkamer.",
     "en": "Bring quiz night to your living room.",
     "de": "Bring die Quiznacht in dein Wohnzimmer.",
-    "fr": "Invitez la soir?e quiz dans votre salon."
+    "fr": "Invitez la soirée quiz dans votre salon."
   },
   "category": "tools",
   "brandColor": "#00A4E8",
@@ -105,7 +105,7 @@
           "nl": "Een speler heeft correct geantwoord",
           "en": "A player answered correctly",
           "de": "Ein Spieler hat richtig geantwortet",
-          "fr": "Un joueur a r?pondu correctement"
+          "fr": "Un joueur a répondu correctement"
         },
         "tokens": [
           {
@@ -148,7 +148,7 @@
               "nl": "Vorige positie",
               "en": "Previous position",
               "de": "Vorherige Platzierung",
-              "fr": "Position pr?c?dente"
+              "fr": "Position précédente"
             },
             "example": 2
           },
@@ -171,7 +171,7 @@
           "nl": "Een speler heeft onjuist geantwoord",
           "en": "A player answered incorrectly",
           "de": "Ein Spieler hat falsch geantwortet",
-          "fr": "Un joueur a r?pondu incorrectement"
+          "fr": "Un joueur a répondu incorrectement"
         },
         "tokens": [
           {
@@ -214,7 +214,7 @@
               "nl": "Vorige positie",
               "en": "Previous position",
               "de": "Vorherige Platzierung",
-              "fr": "Position pr?c?dente"
+              "fr": "Position précédente"
             },
             "example": 3
           },
@@ -242,8 +242,8 @@
         "hint": {
           "nl": "Activeert wanneer een speler na een ronde in de top 3 komt of blijft.",
           "en": "Triggers when a player enters or is in the top 3 after a round.",
-          "de": "Wird ausgel?st, wenn ein Spieler nach einer Runde in die Top 3 kommt oder dort bleibt.",
-          "fr": "Se d?clenche lorsqu?un joueur entre dans le Top 3 ou s?y maintient apr?s une manche."
+          "de": "Wird ausgelöst, wenn ein Spieler nach einer Runde in die Top 3 kommt oder dort bleibt.",
+          "fr": "Se déclenche lorsqu’un joueur entre dans le Top 3 ou s’y maintient après une manche."
         },
         "tokens": [
           {
@@ -286,7 +286,7 @@
               "nl": "Vorige positie",
               "en": "Previous position",
               "de": "Vorherige Platzierung",
-              "fr": "Position pr?c?dente"
+              "fr": "Position précédente"
             },
             "example": 4
           },
@@ -309,7 +309,7 @@
           "nl": "Een speler staat op de eerste plaats",
           "en": "A player is in 1st place",
           "de": "Ein Spieler liegt auf dem ersten Platz",
-          "fr": "Un joueur est en premi?re place"
+          "fr": "Un joueur est en première place"
         },
         "tokens": [
           {
@@ -352,7 +352,7 @@
               "nl": "Vorige positie",
               "en": "Previous position",
               "de": "Vorherige Platzierung",
-              "fr": "Position pr?c?dente"
+              "fr": "Position précédente"
             },
             "example": 2
           },
@@ -374,7 +374,7 @@
         "title": {
           "nl": "Een speler valt buiten de top 3",
           "en": "A player falls outside the top 3",
-          "de": "Ein Spieler f?llt aus den Top 3",
+          "de": "Ein Spieler fällt aus den Top 3",
           "fr": "Un joueur sort du Top 3"
         },
         "tokens": [
@@ -418,7 +418,7 @@
               "nl": "Vorige positie",
               "en": "Previous position",
               "de": "Vorherige Platzierung",
-              "fr": "Position pr?c?dente"
+              "fr": "Position précédente"
             },
             "example": 3
           },
@@ -441,7 +441,7 @@
           "nl": "Een speler stijgt op de ranglijst",
           "en": "A player moved up in rank",
           "de": "Ein Spieler ist in der Rangliste aufgestiegen",
-          "fr": "Un joueur a progress? au classement"
+          "fr": "Un joueur a progressé au classement"
         },
         "tokens": [
           {
@@ -484,7 +484,7 @@
               "nl": "Vorige positie",
               "en": "Previous position",
               "de": "Vorherige Platzierung",
-              "fr": "Position pr?c?dente"
+              "fr": "Position précédente"
             },
             "example": 4
           },
@@ -507,13 +507,13 @@
           "nl": "Een speler wint de quiz",
           "en": "A player has won the quiz",
           "de": "Ein Spieler hat das Quiz gewonnen",
-          "fr": "Un joueur a remport? le quiz"
+          "fr": "Un joueur a remporté le quiz"
         },
         "hint": {
           "nl": "Activeert aan het einde van de quiz voor de winnaar op de eerste plaats.",
           "en": "Triggers at the end of the quiz for the 1st place winner.",
-          "de": "Wird am Ende des Quiz f?r den Erstplatzierten ausgel?st.",
-          "fr": "Se d?clenche ? la fin du quiz pour le joueur arriv? en premi?re place."
+          "de": "Wird am Ende des Quiz für den Erstplatzierten ausgelöst.",
+          "fr": "Se déclenche à la fin du quiz pour le joueur arrivé en première place."
         },
         "tokens": [
           {
@@ -556,7 +556,7 @@
               "nl": "Vorige positie",
               "en": "Previous position",
               "de": "Vorherige Platzierung",
-              "fr": "Position pr?c?dente"
+              "fr": "Position précédente"
             },
             "example": 1
           },
@@ -579,13 +579,13 @@
           "nl": "Een nieuwe vraag wordt gesteld",
           "en": "A new question is asked",
           "de": "Eine neue Frage wird gestellt",
-          "fr": "Une nouvelle question est pos?e"
+          "fr": "Une nouvelle question est posée"
         },
         "hint": {
           "nl": "Activeert zodra een nieuwe vraag op het scherm verschijnt.",
           "en": "Triggers the moment a new question appears on screen.",
-          "de": "Wird ausgel?st, sobald eine neue Frage auf dem Bildschirm erscheint.",
-          "fr": "Se d?clenche d?s qu?une nouvelle question appara?t ? l??cran."
+          "de": "Wird ausgelöst, sobald eine neue Frage auf dem Bildschirm erscheint.",
+          "fr": "Se déclenche dès qu’une nouvelle question apparaît à l’écran."
         },
         "tokens": [
           {
@@ -606,7 +606,7 @@
               "nl": "Vraagnummer",
               "en": "Question number",
               "de": "Fragennummer",
-              "fr": "Num?ro de la question"
+              "fr": "Numéro de la question"
             },
             "example": 1
           },
@@ -628,14 +628,14 @@
         "title": {
           "nl": "De tijd voor een vraag is verstreken",
           "en": "Time for a question is up",
-          "de": "Die Zeit f?r eine Frage ist abgelaufen",
-          "fr": "Le temps imparti ? la question est ?coul?"
+          "de": "Die Zeit für eine Frage ist abgelaufen",
+          "fr": "Le temps imparti à la question est écoulé"
         },
         "hint": {
           "nl": "Activeert wanneer de afteltimer nul bereikt of iedereen heeft geantwoord.",
           "en": "Triggers when the countdown timer reaches 0 or all players have answered.",
-          "de": "Wird ausgel?st, wenn der Countdown null erreicht oder alle Spieler geantwortet haben.",
-          "fr": "Se d?clenche lorsque le compte ? rebours atteint z?ro ou que tous les joueurs ont r?pondu."
+          "de": "Wird ausgelöst, wenn der Countdown null erreicht oder alle Spieler geantwortet haben.",
+          "fr": "Se déclenche lorsque le compte à rebours atteint zéro ou que tous les joueurs ont répondu."
         },
         "tokens": [
           {
@@ -656,7 +656,7 @@
               "nl": "Vraagnummer",
               "en": "Question number",
               "de": "Fragennummer",
-              "fr": "Num?ro de la question"
+              "fr": "Numéro de la question"
             },
             "example": 1
           },
@@ -679,13 +679,13 @@
           "nl": "De quiz is afgelopen",
           "en": "The quiz has finished",
           "de": "Das Quiz ist beendet",
-          "fr": "Le quiz est termin?"
+          "fr": "Le quiz est terminé"
         },
         "hint": {
           "nl": "Activeert wanneer de host de eindstand opent, ook als er geen spelers zijn.",
           "en": "Triggers when the host opens the final standings, even if there are no players.",
-          "de": "Wird ausgel?st, wenn der Host den Endstand ?ffnet, auch wenn keine Spieler dabei sind.",
-          "fr": "Se d?clenche lorsque l?h?te affiche le classement final, m?me sans joueur."
+          "de": "Wird ausgelöst, wenn der Host den Endstand öffnet, auch wenn keine Spieler dabei sind.",
+          "fr": "Se déclenche lorsque l’hôte affiche le classement final, même sans joueur."
         },
         "tokens": [
           {
@@ -712,8 +712,8 @@
         "hint": {
           "nl": "Activeert zodra de host of een Flow een nieuwe quiz start.",
           "en": "Triggers when the host or a Flow starts a new quiz.",
-          "de": "Wird ausgel?st, wenn der Host oder ein Flow ein neues Quiz startet.",
-          "fr": "Se d?clenche lorsque l?h?te ou un Flow d?marre un nouveau quiz."
+          "de": "Wird ausgelöst, wenn der Host oder ein Flow ein neues Quiz startet.",
+          "fr": "Se déclenche lorsque l’hôte ou un Flow démarre un nouveau quiz."
         },
         "tokens": [
           {
@@ -737,13 +737,13 @@
           "nl": "Speler !{{is|is niet}} gestegen op de ranglijst",
           "en": "Player !{{did|did not}} move up in rank",
           "de": "Spieler !{{ist|ist nicht}} in der Rangliste aufgestiegen",
-          "fr": "Le joueur !{{a|n?a pas}} progress? au classement"
+          "fr": "Le joueur !{{a|n’a pas}} progressé au classement"
         },
         "titleFormatted": {
           "nl": "Speler [[player]] !{{is|is niet}} gestegen op de ranglijst",
           "en": "Player [[player]] !{{did|did not}} move up in rank",
           "de": "Spieler [[player]] !{{ist|ist nicht}} in der Rangliste aufgestiegen",
-          "fr": "Le joueur [[player]] !{{a|n?a pas}} progress? au classement"
+          "fr": "Le joueur [[player]] !{{a|n’a pas}} progressé au classement"
         },
         "args": [
           {
@@ -758,8 +758,8 @@
             "placeholder": {
               "nl": "Kies speler of gebruik trigger-context",
               "en": "Select player or use trigger context",
-              "de": "Spieler ausw?hlen oder Trigger-Kontext verwenden",
-              "fr": "S?lectionner un joueur ou utiliser le contexte du d?clencheur"
+              "de": "Spieler auswählen oder Trigger-Kontext verwenden",
+              "fr": "Sélectionner un joueur ou utiliser le contexte du déclencheur"
             }
           }
         ],
@@ -770,13 +770,13 @@
           "nl": "Laatste antwoord van speler !{{was|was niet}} goed",
           "en": "Last answer of player !{{was|was not}} correct",
           "de": "Letzte Antwort des Spielers !{{war|war nicht}} richtig",
-          "fr": "La derni?re r?ponse du joueur !{{?tait|n??tait pas}} correcte"
+          "fr": "La dernière réponse du joueur !{{était|n’était pas}} correcte"
         },
         "titleFormatted": {
           "nl": "Laatste antwoord van [[player]] !{{was|was niet}} goed",
           "en": "Last answer of [[player]] !{{was|was not}} correct",
           "de": "Letzte Antwort von [[player]] !{{war|war nicht}} richtig",
-          "fr": "La derni?re r?ponse de [[player]] !{{?tait|n??tait pas}} correcte"
+          "fr": "La dernière réponse de [[player]] !{{était|n’était pas}} correcte"
         },
         "args": [
           {
@@ -791,8 +791,8 @@
             "placeholder": {
               "nl": "Kies speler of gebruik trigger-context",
               "en": "Select player or use trigger context",
-              "de": "Spieler ausw?hlen oder Trigger-Kontext verwenden",
-              "fr": "S?lectionner un joueur ou utiliser le contexte du d?clencheur"
+              "de": "Spieler auswählen oder Trigger-Kontext verwenden",
+              "fr": "Sélectionner un joueur ou utiliser le contexte du déclencheur"
             }
           }
         ],
@@ -803,19 +803,19 @@
           "nl": "Speler !{{heeft geen|heeft wel een}} antwoord gegeven",
           "en": "Player !{{did not|did}} answer",
           "de": "Spieler !{{hat nicht|hat}} geantwortet",
-          "fr": "Le joueur !{{n?a pas|a}} r?pondu"
+          "fr": "Le joueur !{{n’a pas|a}} répondu"
         },
         "titleFormatted": {
           "nl": "[[player]] !{{heeft geen|heeft wel een}} antwoord gegeven",
           "en": "[[player]] !{{did not|did}} answer",
           "de": "[[player]] !{{hat nicht|hat}} geantwortet",
-          "fr": "[[player]] !{{n?a pas|a}} r?pondu"
+          "fr": "[[player]] !{{n’a pas|a}} répondu"
         },
         "hint": {
           "nl": "Controleert of de speler de huidige of laatst afgesloten vraag niet heeft beantwoord.",
           "en": "Checks whether the player has not answered the current or most recently closed question.",
-          "de": "Pr?ft, ob der Spieler die aktuelle oder zuletzt geschlossene Frage nicht beantwortet hat.",
-          "fr": "V?rifie si le joueur n?a pas r?pondu ? la question actuelle ou ? la derni?re question cl?tur?e."
+          "de": "Prüft, ob der Spieler die aktuelle oder zuletzt geschlossene Frage nicht beantwortet hat.",
+          "fr": "Vérifie si le joueur n’a pas répondu à la question actuelle ou à la dernière question clôturée."
         },
         "args": [
           {
@@ -830,8 +830,8 @@
             "placeholder": {
               "nl": "Kies speler of gebruik trigger-context",
               "en": "Select player or use trigger context",
-              "de": "Spieler ausw?hlen oder Trigger-Kontext verwenden",
-              "fr": "S?lectionner un joueur ou utiliser le contexte du d?clencheur"
+              "de": "Spieler auswählen oder Trigger-Kontext verwenden",
+              "fr": "Sélectionner un joueur ou utiliser le contexte du déclencheur"
             }
           }
         ],
@@ -842,13 +842,13 @@
           "nl": "Laatste antwoord van speler !{{was|was niet}} fout",
           "en": "Last answer of player !{{was|was not}} wrong",
           "de": "Letzte Antwort des Spielers !{{war|war nicht}} falsch",
-          "fr": "La derni?re r?ponse du joueur !{{?tait|n??tait pas}} incorrecte"
+          "fr": "La dernière réponse du joueur !{{était|n’était pas}} incorrecte"
         },
         "titleFormatted": {
           "nl": "Laatste antwoord van [[player]] !{{was|was niet}} fout",
           "en": "Last answer of [[player]] !{{was|was not}} wrong",
           "de": "Letzte Antwort von [[player]] !{{war|war nicht}} falsch",
-          "fr": "La derni?re r?ponse de [[player]] !{{?tait|n??tait pas}} incorrecte"
+          "fr": "La dernière réponse de [[player]] !{{était|n’était pas}} incorrecte"
         },
         "args": [
           {
@@ -863,8 +863,8 @@
             "placeholder": {
               "nl": "Kies speler of gebruik trigger-context",
               "en": "Select player or use trigger context",
-              "de": "Spieler ausw?hlen oder Trigger-Kontext verwenden",
-              "fr": "S?lectionner un joueur ou utiliser le contexte du d?clencheur"
+              "de": "Spieler auswählen oder Trigger-Kontext verwenden",
+              "fr": "Sélectionner un joueur ou utiliser le contexte du déclencheur"
             }
           }
         ],
@@ -875,13 +875,13 @@
           "nl": "Speler !{{staat|staat niet}} op de eerste plaats",
           "en": "Player !{{is|is not}} in 1st place",
           "de": "Spieler !{{ist|ist nicht}} auf dem ersten Platz",
-          "fr": "Le joueur !{{est|n?est pas}} en premi?re place"
+          "fr": "Le joueur !{{est|n’est pas}} en première place"
         },
         "titleFormatted": {
           "nl": "Speler [[player]] !{{staat|staat niet}} op de eerste plaats",
           "en": "Player [[player]] !{{is|is not}} in 1st place",
           "de": "Spieler [[player]] !{{ist|ist nicht}} auf dem ersten Platz",
-          "fr": "Le joueur [[player]] !{{est|n?est pas}} en premi?re place"
+          "fr": "Le joueur [[player]] !{{est|n’est pas}} en première place"
         },
         "args": [
           {
@@ -896,8 +896,8 @@
             "placeholder": {
               "nl": "Kies speler of gebruik trigger-context",
               "en": "Select player or use trigger context",
-              "de": "Spieler ausw?hlen oder Trigger-Kontext verwenden",
-              "fr": "S?lectionner un joueur ou utiliser le contexte du d?clencheur"
+              "de": "Spieler auswählen oder Trigger-Kontext verwenden",
+              "fr": "Sélectionner un joueur ou utiliser le contexte du déclencheur"
             }
           }
         ],
@@ -908,13 +908,13 @@
           "nl": "Speler !{{zit|zit niet}} in de top 3",
           "en": "Player !{{is|is not}} in the top 3",
           "de": "Spieler !{{ist|ist nicht}} in den Top 3",
-          "fr": "Le joueur !{{est|n?est pas}} dans le Top 3"
+          "fr": "Le joueur !{{est|n’est pas}} dans le Top 3"
         },
         "titleFormatted": {
           "nl": "Speler [[player]] !{{zit|zit niet}} in de top 3",
           "en": "Player [[player]] !{{is|is not}} in the top 3",
           "de": "Spieler [[player]] !{{ist|ist nicht}} in den Top 3",
-          "fr": "Le joueur [[player]] !{{est|n?est pas}} dans le Top 3"
+          "fr": "Le joueur [[player]] !{{est|n’est pas}} dans le Top 3"
         },
         "args": [
           {
@@ -929,8 +929,8 @@
             "placeholder": {
               "nl": "Kies speler of gebruik trigger-context",
               "en": "Select player or use trigger context",
-              "de": "Spieler ausw?hlen oder Trigger-Kontext verwenden",
-              "fr": "S?lectionner un joueur ou utiliser le contexte du d?clencheur"
+              "de": "Spieler auswählen oder Trigger-Kontext verwenden",
+              "fr": "Sélectionner un joueur ou utiliser le contexte du déclencheur"
             }
           }
         ],
@@ -940,14 +940,14 @@
         "title": {
           "nl": "Speler !{{staat|staat niet}} buiten de top 3",
           "en": "Player !{{is|is not}} outside the top 3",
-          "de": "Spieler !{{ist|ist nicht}} au?erhalb der Top 3",
-          "fr": "Le joueur !{{est|n?est pas}} hors du Top 3"
+          "de": "Spieler !{{ist|ist nicht}} außerhalb der Top 3",
+          "fr": "Le joueur !{{est|n’est pas}} hors du Top 3"
         },
         "titleFormatted": {
           "nl": "Speler [[player]] !{{staat|staat niet}} buiten de top 3",
           "en": "Player [[player]] !{{is|is not}} outside the top 3",
-          "de": "Spieler [[player]] !{{ist|ist nicht}} au?erhalb der Top 3",
-          "fr": "Le joueur [[player]] !{{est|n?est pas}} hors du Top 3"
+          "de": "Spieler [[player]] !{{ist|ist nicht}} außerhalb der Top 3",
+          "fr": "Le joueur [[player]] !{{est|n’est pas}} hors du Top 3"
         },
         "args": [
           {
@@ -962,8 +962,8 @@
             "placeholder": {
               "nl": "Kies speler of gebruik trigger-context",
               "en": "Select player or use trigger context",
-              "de": "Spieler ausw?hlen oder Trigger-Kontext verwenden",
-              "fr": "S?lectionner un joueur ou utiliser le contexte du d?clencheur"
+              "de": "Spieler auswählen oder Trigger-Kontext verwenden",
+              "fr": "Sélectionner un joueur ou utiliser le contexte du déclencheur"
             }
           }
         ],
@@ -974,13 +974,13 @@
           "nl": "Speler !{{is|is niet}} de winnaar",
           "en": "Player !{{is|is not}} the winner",
           "de": "Spieler !{{ist|ist nicht}} der Gewinner",
-          "fr": "Le joueur !{{est|n?est pas}} le gagnant"
+          "fr": "Le joueur !{{est|n’est pas}} le gagnant"
         },
         "titleFormatted": {
           "nl": "Speler [[player]] !{{is|is niet}} de winnaar",
           "en": "Player [[player]] !{{is|is not}} the winner",
           "de": "Spieler [[player]] !{{ist|ist nicht}} der Gewinner",
-          "fr": "Le joueur [[player]] !{{est|n?est pas}} le gagnant"
+          "fr": "Le joueur [[player]] !{{est|n’est pas}} le gagnant"
         },
         "args": [
           {
@@ -995,8 +995,8 @@
             "placeholder": {
               "nl": "Kies speler of gebruik trigger-context",
               "en": "Select player or use trigger context",
-              "de": "Spieler ausw?hlen oder Trigger-Kontext verwenden",
-              "fr": "S?lectionner un joueur ou utiliser le contexte du d?clencheur"
+              "de": "Spieler auswählen oder Trigger-Kontext verwenden",
+              "fr": "Sélectionner un joueur ou utiliser le contexte du déclencheur"
             }
           }
         ],
@@ -1009,13 +1009,13 @@
           "nl": "Geef een speler bonuspunten",
           "en": "Give player bonus points",
           "de": "Einem Spieler Bonuspunkte geben",
-          "fr": "Attribuer des points bonus ? un joueur"
+          "fr": "Attribuer des points bonus à un joueur"
         },
         "titleFormatted": {
           "nl": "Geef [[speler]] [[aantal]] bonuspunten",
           "en": "Give [[speler]] [[aantal]] bonus points",
           "de": "[[speler]] [[aantal]] Bonuspunkte geben",
-          "fr": "Attribuer [[aantal]] points bonus ? [[speler]]"
+          "fr": "Attribuer [[aantal]] points bonus à [[speler]]"
         },
         "args": [
           {
@@ -1030,8 +1030,8 @@
             "placeholder": {
               "nl": "Kies een actieve speler",
               "en": "Select an active player",
-              "de": "Aktiven Spieler ausw?hlen",
-              "fr": "S?lectionner un joueur actif"
+              "de": "Aktiven Spieler auswählen",
+              "fr": "Sélectionner un joueur actif"
             }
           },
           {
@@ -1060,14 +1060,14 @@
         "title": {
           "nl": "Ga naar de volgende vraag",
           "en": "Go to the next question",
-          "de": "Zur n?chsten Frage wechseln",
-          "fr": "Passer ? la question suivante"
+          "de": "Zur nächsten Frage wechseln",
+          "fr": "Passer à la question suivante"
         },
         "hint": {
           "nl": "Schakelt direct door naar de volgende vraag of het tussenstand-podium.",
           "en": "Advances immediately to the next question or leaderboard podium.",
-          "de": "Wechselt sofort zur n?chsten Frage oder zum Zwischenstand-Podium.",
-          "fr": "Passe imm?diatement ? la question suivante ou au podium du classement."
+          "de": "Wechselt sofort zur nächsten Frage oder zum Zwischenstand-Podium.",
+          "fr": "Passe immédiatement à la question suivante ou au podium du classement."
         },
         "id": "next_question"
       },
@@ -1076,13 +1076,13 @@
           "nl": "Stuur een webpushmelding naar alle spelers",
           "en": "Send web-push notification to all players",
           "de": "Web-Push-Benachrichtigung an alle Spieler senden",
-          "fr": "Envoyer une notification Web Push ? tous les joueurs"
+          "fr": "Envoyer une notification Web Push à tous les joueurs"
         },
         "titleFormatted": {
           "nl": "Stuur een webpushmelding naar alle spelers met de tekst [[tekst]]",
           "en": "Send web-push notification to all players with text [[tekst]]",
           "de": "Web-Push-Benachrichtigung mit dem Text [[tekst]] an alle Spieler senden",
-          "fr": "Envoyer ? tous les joueurs une notification Web Push contenant [[tekst]]"
+          "fr": "Envoyer à tous les joueurs une notification Web Push contenant [[tekst]]"
         },
         "args": [
           {
@@ -1097,8 +1097,8 @@
             "placeholder": {
               "nl": "Bijvoorbeeld: tijd voor de finaleronde!",
               "en": "E.g. Time for the final round!",
-              "de": "Z. B. Zeit f?r die Finalrunde!",
-              "fr": "Ex. : place ? la manche finale !"
+              "de": "Z. B. Zeit für die Finalrunde!",
+              "fr": "Ex. : place à la manche finale !"
             }
           }
         ],
@@ -1109,13 +1109,13 @@
           "nl": "Stuur een webpushmelding naar een speler",
           "en": "Send web-push notification to a player",
           "de": "Web-Push-Benachrichtigung an einen Spieler senden",
-          "fr": "Envoyer une notification Web Push ? un joueur"
+          "fr": "Envoyer une notification Web Push à un joueur"
         },
         "titleFormatted": {
           "nl": "Stuur een webpushmelding naar [[speler]] met de tekst [[tekst]]",
           "en": "Send web-push notification to [[speler]] with text [[tekst]]",
           "de": "Web-Push-Benachrichtigung mit dem Text [[tekst]] an [[speler]] senden",
-          "fr": "Envoyer ? [[speler]] une notification Web Push contenant [[tekst]]"
+          "fr": "Envoyer à [[speler]] une notification Web Push contenant [[tekst]]"
         },
         "args": [
           {
@@ -1130,8 +1130,8 @@
             "placeholder": {
               "nl": "Kies een actieve speler",
               "en": "Select an active player",
-              "de": "Aktiven Spieler ausw?hlen",
-              "fr": "S?lectionner un joueur actif"
+              "de": "Aktiven Spieler auswählen",
+              "fr": "Sélectionner un joueur actif"
             }
           },
           {
@@ -1147,7 +1147,7 @@
               "nl": "Bijvoorbeeld: goed bezig, je staat bovenaan!",
               "en": "E.g. Great job, you are in the lead!",
               "de": "Z. B. Gut gemacht, du liegst vorn!",
-              "fr": "Ex. : bravo, vous ?tes en t?te !"
+              "fr": "Ex. : bravo, vous êtes en tête !"
             }
           }
         ],
@@ -1157,13 +1157,13 @@
         "title": {
           "nl": "Plaats een bericht op de Homey-tijdlijn",
           "en": "Post a message to the Homey Timeline",
-          "de": "Eine Nachricht in der Homey-Timeline ver?ffentlichen",
+          "de": "Eine Nachricht in der Homey-Timeline veröffentlichen",
           "fr": "Publier un message dans la chronologie Homey"
         },
         "titleFormatted": {
           "nl": "Plaats [[bericht]] op de Homey-tijdlijn",
           "en": "Post [[bericht]] to the Homey Timeline",
-          "de": "[[bericht]] in der Homey-Timeline ver?ffentlichen",
+          "de": "[[bericht]] in der Homey-Timeline veröffentlichen",
           "fr": "Publier [[bericht]] dans la chronologie Homey"
         },
         "args": [
@@ -1191,13 +1191,13 @@
           "nl": "Start een quiz",
           "en": "Start a quiz",
           "de": "Ein Quiz starten",
-          "fr": "D?marrer un quiz"
+          "fr": "Démarrer un quiz"
         },
         "titleFormatted": {
           "nl": "Start quiz [[quiz_naam]]",
           "en": "Start quiz [[quiz_naam]]",
           "de": "Quiz [[quiz_naam]] starten",
-          "fr": "D?marrer le quiz [[quiz_naam]]"
+          "fr": "Démarrer le quiz [[quiz_naam]]"
         },
         "args": [
           {
@@ -1212,8 +1212,8 @@
             "placeholder": {
               "nl": "Kies een opgeslagen quiz",
               "en": "Choose a saved quiz",
-              "de": "Gespeichertes Quiz ausw?hlen",
-              "fr": "Choisir un quiz enregistr?"
+              "de": "Gespeichertes Quiz auswählen",
+              "fr": "Choisir un quiz enregistré"
             }
           }
         ],

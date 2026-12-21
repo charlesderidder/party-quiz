@@ -3,13 +3,13 @@
     "nl": "Laatste antwoord van speler !{{was|was niet}} goed",
     "en": "Last answer of player !{{was|was not}} correct",
     "de": "Letzte Antwort des Spielers !{{war|war nicht}} richtig",
-    "fr": "La derni?re r?ponse du joueur !{{?tait|n??tait pas}} correcte"
+    "fr": "La dernière réponse du joueur !{{était|n’était pas}} correcte"
   },
   "titleFormatted": {
     "nl": "Laatste antwoord van [[player]] !{{was|was niet}} goed",
     "en": "Last answer of [[player]] !{{was|was not}} correct",
     "de": "Letzte Antwort von [[player]] !{{war|war nicht}} richtig",
-    "fr": "La derni?re r?ponse de [[player]] !{{?tait|n??tait pas}} correcte"
+    "fr": "La dernière réponse de [[player]] !{{était|n’était pas}} correcte"
   },
   "args": [
     {
@@ -24,8 +24,8 @@
       "placeholder": {
         "nl": "Kies speler of gebruik trigger-context",
         "en": "Select player or use trigger context",
-        "de": "Spieler ausw?hlen oder Trigger-Kontext verwenden",
-        "fr": "S?lectionner un joueur ou utiliser le contexte du d?clencheur"
+        "de": "Spieler auswählen oder Trigger-Kontext verwenden",
+        "fr": "Sélectionner un joueur ou utiliser le contexte du déclencheur"
       }
     }
   ]

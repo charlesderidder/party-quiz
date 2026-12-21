@@ -8,8 +8,8 @@
   "hint": {
     "nl": "Activeert wanneer een speler na een ronde in de top 3 komt of blijft.",
     "en": "Triggers when a player enters or is in the top 3 after a round.",
-    "de": "Wird ausgel?st, wenn ein Spieler nach einer Runde in die Top 3 kommt oder dort bleibt.",
-    "fr": "Se d?clenche lorsqu?un joueur entre dans le Top 3 ou s?y maintient apr?s une manche."
+    "de": "Wird ausgelöst, wenn ein Spieler nach einer Runde in die Top 3 kommt oder dort bleibt.",
+    "fr": "Se déclenche lorsqu’un joueur entre dans le Top 3 ou s’y maintient après une manche."
   },
   "tokens": [
     {
@@ -52,7 +52,7 @@
         "nl": "Vorige positie",
         "en": "Previous position",
         "de": "Vorherige Platzierung",
-        "fr": "Position pr?c?dente"
+        "fr": "Position précédente"
       },
       "example": 4
     },

@@ -1,6 +1,6 @@
 {
   "id": "dev.charlesderidder.partyquiz",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -16,7 +16,7 @@
     "nl": "Breng de quizavond naar je woonkamer.",
     "en": "Bring quiz night to your living room.",
     "de": "Bring die Quiznacht in dein Wohnzimmer.",
-    "fr": "Invitez la soir?e quiz dans votre salon."
+    "fr": "Invitez la soirée quiz dans votre salon."
   },
   "category": "tools",
   "brandColor": "#00A4E8",

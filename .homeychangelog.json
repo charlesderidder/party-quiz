@@ -11,5 +11,11 @@
     "nl": "Vertalingen toegevoegd voor Nederlands, Engels, Duits en Frans; Multer bijgewerkt naar versie 2.x.",
     "de": "Übersetzungen für Niederländisch, Englisch, Deutsch und Französisch ergänzt; Multer auf Version 2.x aktualisiert.",
     "fr": "Ajout des traductions en néerlandais, anglais, allemand et français ; mise à jour de Multer vers la version 2.x."
+  },
+  "1.0.3": {
+    "nl": "Vertalingen in de Homey-instellingen en Flow-kaarten verbeterd; app-taal onafhankelijk instelbaar.",
+    "en": "Improved Homey settings and Flow card translations; choose the app language independently.",
+    "de": "Übersetzungen der Homey-Einstellungen und Flow-Karten verbessert; App-Sprache unabhängig wählbar.",
+    "fr": "Traductions des paramètres Homey et des cartes Flow améliorées ; langue de l’application configurable indépendamment."
   }
 }

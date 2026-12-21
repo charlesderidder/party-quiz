@@ -3,13 +3,13 @@
     "nl": "Een nieuwe vraag wordt gesteld",
     "en": "A new question is asked",
     "de": "Eine neue Frage wird gestellt",
-    "fr": "Une nouvelle question est pos?e"
+    "fr": "Une nouvelle question est posée"
   },
   "hint": {
     "nl": "Activeert zodra een nieuwe vraag op het scherm verschijnt.",
     "en": "Triggers the moment a new question appears on screen.",
-    "de": "Wird ausgel?st, sobald eine neue Frage auf dem Bildschirm erscheint.",
-    "fr": "Se d?clenche d?s qu?une nouvelle question appara?t ? l??cran."
+    "de": "Wird ausgelöst, sobald eine neue Frage auf dem Bildschirm erscheint.",
+    "fr": "Se déclenche dès qu’une nouvelle question apparaît à l’écran."
   },
   "tokens": [
     {
@@ -30,7 +30,7 @@
         "nl": "Vraagnummer",
         "en": "Question number",
         "de": "Fragennummer",
-        "fr": "Num?ro de la question"
+        "fr": "Numéro de la question"
       },
       "example": 1
     },

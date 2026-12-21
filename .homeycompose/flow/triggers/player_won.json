@@ -3,13 +3,13 @@
     "nl": "Een speler wint de quiz",
     "en": "A player has won the quiz",
     "de": "Ein Spieler hat das Quiz gewonnen",
-    "fr": "Un joueur a remport? le quiz"
+    "fr": "Un joueur a remporté le quiz"
   },
   "hint": {
     "nl": "Activeert aan het einde van de quiz voor de winnaar op de eerste plaats.",
     "en": "Triggers at the end of the quiz for the 1st place winner.",
-    "de": "Wird am Ende des Quiz f?r den Erstplatzierten ausgel?st.",
-    "fr": "Se d?clenche ? la fin du quiz pour le joueur arriv? en premi?re place."
+    "de": "Wird am Ende des Quiz für den Erstplatzierten ausgelöst.",
+    "fr": "Se déclenche à la fin du quiz pour le joueur arrivé en première place."
   },
   "tokens": [
     {
@@ -52,7 +52,7 @@
         "nl": "Vorige positie",
         "en": "Previous position",
         "de": "Vorherige Platzierung",
-        "fr": "Position pr?c?dente"
+        "fr": "Position précédente"
       },
       "example": 1
     },

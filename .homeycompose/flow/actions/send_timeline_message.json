@@ -2,13 +2,13 @@
   "title": {
     "nl": "Plaats een bericht op de Homey-tijdlijn",
     "en": "Post a message to the Homey Timeline",
-    "de": "Eine Nachricht in der Homey-Timeline ver?ffentlichen",
+    "de": "Eine Nachricht in der Homey-Timeline veröffentlichen",
     "fr": "Publier un message dans la chronologie Homey"
   },
   "titleFormatted": {
     "nl": "Plaats [[bericht]] op de Homey-tijdlijn",
     "en": "Post [[bericht]] to the Homey Timeline",
-    "de": "[[bericht]] in der Homey-Timeline ver?ffentlichen",
+    "de": "[[bericht]] in der Homey-Timeline veröffentlichen",
     "fr": "Publier [[bericht]] dans la chronologie Homey"
   },
   "args": [

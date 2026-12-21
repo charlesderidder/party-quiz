@@ -3,13 +3,13 @@
     "nl": "Geef een speler bonuspunten",
     "en": "Give player bonus points",
     "de": "Einem Spieler Bonuspunkte geben",
-    "fr": "Attribuer des points bonus ? un joueur"
+    "fr": "Attribuer des points bonus à un joueur"
   },
   "titleFormatted": {
     "nl": "Geef [[speler]] [[aantal]] bonuspunten",
     "en": "Give [[speler]] [[aantal]] bonus points",
     "de": "[[speler]] [[aantal]] Bonuspunkte geben",
-    "fr": "Attribuer [[aantal]] points bonus ? [[speler]]"
+    "fr": "Attribuer [[aantal]] points bonus à [[speler]]"
   },
   "args": [
     {
@@ -24,8 +24,8 @@
       "placeholder": {
         "nl": "Kies een actieve speler",
         "en": "Select an active player",
-        "de": "Aktiven Spieler ausw?hlen",
-        "fr": "S?lectionner un joueur actif"
+        "de": "Aktiven Spieler auswählen",
+        "fr": "Sélectionner un joueur actif"
       }
     },
     {

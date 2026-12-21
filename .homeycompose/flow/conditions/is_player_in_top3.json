@@ -3,13 +3,13 @@
     "nl": "Speler !{{zit|zit niet}} in de top 3",
     "en": "Player !{{is|is not}} in the top 3",
     "de": "Spieler !{{ist|ist nicht}} in den Top 3",
-    "fr": "Le joueur !{{est|n?est pas}} dans le Top 3"
+    "fr": "Le joueur !{{est|n’est pas}} dans le Top 3"
   },
   "titleFormatted": {
     "nl": "Speler [[player]] !{{zit|zit niet}} in de top 3",
     "en": "Player [[player]] !{{is|is not}} in the top 3",
     "de": "Spieler [[player]] !{{ist|ist nicht}} in den Top 3",
-    "fr": "Le joueur [[player]] !{{est|n?est pas}} dans le Top 3"
+    "fr": "Le joueur [[player]] !{{est|n’est pas}} dans le Top 3"
   },
   "args": [
     {
@@ -24,8 +24,8 @@
       "placeholder": {
         "nl": "Kies speler of gebruik trigger-context",
         "en": "Select player or use trigger context",
-        "de": "Spieler ausw?hlen oder Trigger-Kontext verwenden",
-        "fr": "S?lectionner un joueur ou utiliser le contexte du d?clencheur"
+        "de": "Spieler auswählen oder Trigger-Kontext verwenden",
+        "fr": "Sélectionner un joueur ou utiliser le contexte du déclencheur"
       }
     }
   ]

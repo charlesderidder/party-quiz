@@ -3,13 +3,13 @@
     "nl": "Stuur een webpushmelding naar een speler",
     "en": "Send web-push notification to a player",
     "de": "Web-Push-Benachrichtigung an einen Spieler senden",
-    "fr": "Envoyer une notification Web Push ? un joueur"
+    "fr": "Envoyer une notification Web Push à un joueur"
   },
   "titleFormatted": {
     "nl": "Stuur een webpushmelding naar [[speler]] met de tekst [[tekst]]",
     "en": "Send web-push notification to [[speler]] with text [[tekst]]",
     "de": "Web-Push-Benachrichtigung mit dem Text [[tekst]] an [[speler]] senden",
-    "fr": "Envoyer ? [[speler]] une notification Web Push contenant [[tekst]]"
+    "fr": "Envoyer à [[speler]] une notification Web Push contenant [[tekst]]"
   },
   "args": [
     {
@@ -24,8 +24,8 @@
       "placeholder": {
         "nl": "Kies een actieve speler",
         "en": "Select an active player",
-        "de": "Aktiven Spieler ausw?hlen",
-        "fr": "S?lectionner un joueur actif"
+        "de": "Aktiven Spieler auswählen",
+        "fr": "Sélectionner un joueur actif"
       }
     },
     {
@@ -41,7 +41,7 @@
         "nl": "Bijvoorbeeld: goed bezig, je staat bovenaan!",
         "en": "E.g. Great job, you are in the lead!",
         "de": "Z. B. Gut gemacht, du liegst vorn!",
-        "fr": "Ex. : bravo, vous ?tes en t?te !"
+        "fr": "Ex. : bravo, vous êtes en tête !"
       }
     }
   ]

@@ -3,7 +3,7 @@
     "nl": "Een speler stijgt op de ranglijst",
     "en": "A player moved up in rank",
     "de": "Ein Spieler ist in der Rangliste aufgestiegen",
-    "fr": "Un joueur a progress? au classement"
+    "fr": "Un joueur a progressé au classement"
   },
   "tokens": [
     {
@@ -46,7 +46,7 @@
         "nl": "Vorige positie",
         "en": "Previous position",
         "de": "Vorherige Platzierung",
-        "fr": "Position pr?c?dente"
+        "fr": "Position précédente"
       },
       "example": 4
     },

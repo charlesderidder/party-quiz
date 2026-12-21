@@ -8,8 +8,8 @@
   "hint": {
     "nl": "Activeert zodra de host of een Flow een nieuwe quiz start.",
     "en": "Triggers when the host or a Flow starts a new quiz.",
-    "de": "Wird ausgel?st, wenn der Host oder ein Flow ein neues Quiz startet.",
-    "fr": "Se d?clenche lorsque l?h?te ou un Flow d?marre un nouveau quiz."
+    "de": "Wird ausgelöst, wenn der Host oder ein Flow ein neues Quiz startet.",
+    "fr": "Se déclenche lorsque l’hôte ou un Flow démarre un nouveau quiz."
   },
   "tokens": [
     {

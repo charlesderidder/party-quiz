@@ -13,7 +13,7 @@ const AdminSecurity = require('../lib/AdminSecurity');
 const PushManager = require('../lib/PushManager');
 const QuizEngine = require('../lib/QuizEngine');
 
-function createSettingsPage({ standalone = false, failSettings = false } = {}) {
+function createSettingsPage({ standalone = false, failSettings = false, locale = 'nl', passwordError = false } = {}) {
   const elements = new Map();
   function element(id) {
     if (!elements.has(id)) {
@@ -52,11 +52,18 @@ function createSettingsPage({ standalone = false, failSettings = false } = {}) {
   };
   const homey = {
     ready() { calls.push('ready'); },
+    __(key, tokens = {}) {
+      const translations = require(path.join('..', 'locales', `${locale}.json`));
+      const result = key.split('.').reduce((value, part) => value && value[part], translations);
+      assert.equal(typeof result, 'string', `Missing Homey translation ${locale}:${key}`);
+      return result.replace(/__([a-z]+)__/g, (match, name) => tokens[name] ?? match);
+    },
     openURL(url) { calls.push(['openURL', url]); },
     api(method, url, body, callback) {
       calls.push([method, url, body]);
       if (failSettings && url === '/settings/access') return callback(new Error('Homey niet bereikbaar'));
       if (url === '/settings/access') return callback(null, { settings, quizzes });
+      if (passwordError && url === '/settings/password') return callback(new Error('Het beheerderswachtwoord moet 6 tot 256 tekens bevatten.'));
       callback(null, { success: true });
     }
   };
@@ -192,6 +199,22 @@ test('Homey password can be replaced using only the new password field', async (
   assert.equal(request[2].newPassword, 'new-password');
   assert.deepEqual(Object.keys(request[2]), ['newPassword']);
   assert.equal(page.element('passwordMessage').textContent, 'Wachtwoord opgeslagen.');
+});
+
+test('Homey settings translate password success and validation without the web translation script', async () => {
+  const page = createSettingsPage({ locale: 'en' });
+  page.context.onHomeyReady(page.homey);
+  await flush();
+  page.element('inputNewPassword').value = 'new-password';
+  await page.element('btnPassword').listeners.click();
+  assert.equal(page.element('passwordMessage').textContent, 'Password saved.');
+
+  const invalid = createSettingsPage({ locale: 'en', passwordError: true });
+  invalid.context.onHomeyReady(invalid.homey);
+  await flush();
+  invalid.element('inputNewPassword').value = 'short';
+  await invalid.element('btnPassword').listeners.click();
+  assert.equal(invalid.element('passwordMessage').textContent, '❌ The administrator password must contain 6 to 256 characters.');
 });
 
 test('standalone settings use the existing web API', async () => {

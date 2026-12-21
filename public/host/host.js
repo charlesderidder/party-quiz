@@ -471,7 +471,10 @@
 
   document.getElementById('btnAddBots').addEventListener('click', async () => {
     const res = await fetch('/api/demo/add-bots', { method: 'POST' });
-    if (!res.ok) alert((await res.json()).error || 'Beheeractie mislukt.');
+    if (!res.ok) {
+      const message = (await res.json()).error || 'Beheeractie mislukt.';
+      alert(window.PartyQuizI18n ? window.PartyQuizI18n.t(message) : message);
+    }
   });
 
   document.getElementById('btnClearPlayers').addEventListener('click', () => {
@@ -489,7 +492,10 @@
 
   document.getElementById('btnBotAnswers').addEventListener('click', async () => {
     const res = await fetch('/api/demo/bot-answers', { method: 'POST' });
-    if (!res.ok) alert((await res.json()).error || 'Beheeractie mislukt.');
+    if (!res.ok) {
+      const message = (await res.json()).error || 'Beheeractie mislukt.';
+      alert(window.PartyQuizI18n ? window.PartyQuizI18n.t(message) : message);
+    }
   });
 
   document.getElementById('btnToggleSound').addEventListener('click', e => {

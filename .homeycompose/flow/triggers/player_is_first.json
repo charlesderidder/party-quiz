@@ -3,7 +3,7 @@
     "nl": "Een speler staat op de eerste plaats",
     "en": "A player is in 1st place",
     "de": "Ein Spieler liegt auf dem ersten Platz",
-    "fr": "Un joueur est en premi?re place"
+    "fr": "Un joueur est en première place"
   },
   "tokens": [
     {
@@ -46,7 +46,7 @@
         "nl": "Vorige positie",
         "en": "Previous position",
         "de": "Vorherige Platzierung",
-        "fr": "Position pr?c?dente"
+        "fr": "Position précédente"
       },
       "example": 2
     },
