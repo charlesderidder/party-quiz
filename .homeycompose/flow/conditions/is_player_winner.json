@@ -1,11 +1,15 @@
 {
   "title": {
     "nl": "Speler !{{is|is niet}} de winnaar",
-    "en": "Player !{{is|is not}} the winner"
+    "en": "Player !{{is|is not}} the winner",
+    "de": "Spieler !{{ist|ist nicht}} der Gewinner",
+    "fr": "Le joueur !{{est|n?est pas}} le gagnant"
   },
   "titleFormatted": {
     "nl": "Speler [[player]] !{{is|is niet}} de winnaar",
-    "en": "Player [[player]] !{{is|is not}} the winner"
+    "en": "Player [[player]] !{{is|is not}} the winner",
+    "de": "Spieler [[player]] !{{ist|ist nicht}} der Gewinner",
+    "fr": "Le joueur [[player]] !{{est|n?est pas}} le gagnant"
   },
   "args": [
     {
@@ -13,11 +17,15 @@
       "type": "autocomplete",
       "title": {
         "nl": "Speler",
-        "en": "Player"
+        "en": "Player",
+        "de": "Spieler",
+        "fr": "Joueur"
       },
       "placeholder": {
         "nl": "Kies speler of gebruik trigger-context",
-        "en": "Select player or use trigger context"
+        "en": "Select player or use trigger context",
+        "de": "Spieler ausw?hlen oder Trigger-Kontext verwenden",
+        "fr": "S?lectionner un joueur ou utiliser le contexte du d?clencheur"
       }
     }
   ]

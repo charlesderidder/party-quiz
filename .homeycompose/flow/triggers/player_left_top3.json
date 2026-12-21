@@ -1,37 +1,64 @@
 {
   "title": {
     "nl": "Een speler valt buiten de top 3",
-    "en": "A player falls outside the top 3"
+    "en": "A player falls outside the top 3",
+    "de": "Ein Spieler f?llt aus den Top 3",
+    "fr": "Un joueur sort du Top 3"
   },
   "tokens": [
     {
       "name": "speler_naam",
       "type": "string",
-      "title": { "nl": "Spelersnaam", "en": "Player name" },
+      "title": {
+        "nl": "Spelersnaam",
+        "en": "Player name",
+        "de": "Spielername",
+        "fr": "Nom du joueur"
+      },
       "example": "Daan"
     },
     {
       "name": "score",
       "type": "number",
-      "title": { "nl": "Score", "en": "Score" },
+      "title": {
+        "nl": "Score",
+        "en": "Score",
+        "de": "Punktzahl",
+        "fr": "Score"
+      },
       "example": 2100
     },
     {
       "name": "positie",
       "type": "number",
-      "title": { "nl": "Positie", "en": "Position" },
+      "title": {
+        "nl": "Positie",
+        "en": "Position",
+        "de": "Platzierung",
+        "fr": "Position"
+      },
       "example": 4
     },
     {
       "name": "vorige_positie",
       "type": "number",
-      "title": { "nl": "Vorige positie", "en": "Previous position" },
+      "title": {
+        "nl": "Vorige positie",
+        "en": "Previous position",
+        "de": "Vorherige Platzierung",
+        "fr": "Position pr?c?dente"
+      },
       "example": 3
     },
     {
       "name": "quiz_naam",
       "type": "string",
-      "title": { "nl": "Quiznaam", "en": "Quiz name" },
+      "title": {
+        "nl": "Quiznaam",
+        "en": "Quiz name",
+        "de": "Quizname",
+        "fr": "Nom du quiz"
+      },
       "example": "Vrijdagmiddag Borrel Quiz"
     }
   ]

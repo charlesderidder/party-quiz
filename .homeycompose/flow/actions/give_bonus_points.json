@@ -1,11 +1,15 @@
 {
   "title": {
     "nl": "Geef een speler bonuspunten",
-    "en": "Give player bonus points"
+    "en": "Give player bonus points",
+    "de": "Einem Spieler Bonuspunkte geben",
+    "fr": "Attribuer des points bonus ? un joueur"
   },
   "titleFormatted": {
     "nl": "Geef [[speler]] [[aantal]] bonuspunten",
-    "en": "Give [[speler]] [[aantal]] bonus points"
+    "en": "Give [[speler]] [[aantal]] bonus points",
+    "de": "[[speler]] [[aantal]] Bonuspunkte geben",
+    "fr": "Attribuer [[aantal]] points bonus ? [[speler]]"
   },
   "args": [
     {
@@ -13,11 +17,15 @@
       "type": "autocomplete",
       "title": {
         "nl": "Speler",
-        "en": "Player"
+        "en": "Player",
+        "de": "Spieler",
+        "fr": "Joueur"
       },
       "placeholder": {
         "nl": "Kies een actieve speler",
-        "en": "Select an active player"
+        "en": "Select an active player",
+        "de": "Aktiven Spieler ausw?hlen",
+        "fr": "S?lectionner un joueur actif"
       }
     },
     {
@@ -28,11 +36,15 @@
       "step": 50,
       "title": {
         "nl": "Aantal punten",
-        "en": "Points amount"
+        "en": "Points amount",
+        "de": "Punkteanzahl",
+        "fr": "Nombre de points"
       },
       "placeholder": {
         "nl": "Bijv. 250",
-        "en": "E.g. 250"
+        "en": "E.g. 250",
+        "de": "Z. B. 250",
+        "fr": "Ex. : 250"
       }
     }
   ]

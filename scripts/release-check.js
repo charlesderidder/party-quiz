@@ -34,11 +34,46 @@ function isShortSingleSentence(value) {
   return endings.length === 1;
 }
 
+function checkFlowTranslations(value, location) {
+  if (!value || typeof value !== 'object') return;
+  if (typeof value.nl === 'string' && typeof value.en === 'string') {
+    for (const locale of ['de', 'fr']) {
+      check(
+        typeof value[locale] === 'string' && value[locale].trim().length > 0,
+        `${location}: ${locale} translation is required.`
+      );
+    }
+  }
+  for (const [key, child] of Object.entries(value)) {
+    checkFlowTranslations(child, `${location}.${key}`);
+  }
+}
+
 const manifest = readJson('app.json');
 const composedManifest = readJson('.homeycompose/app.json');
 const packageJson = readJson('package.json');
 const packageLock = readJson('package-lock.json');
 const sampleQuizzes = readJson('userdata/quizzes.json');
+const homeyChangelog = readJson('.homeychangelog.json');
+
+if (manifest && composedManifest && packageJson && packageLock) {
+  check(
+    manifest.version === composedManifest.version &&
+      manifest.version === packageJson.version &&
+      manifest.version === packageLock.packages?.['']?.version,
+    'app.json, .homeycompose/app.json, package.json, and package-lock.json versions must match.'
+  );
+}
+
+if (manifest && homeyChangelog) {
+  const releaseNotes = homeyChangelog[manifest.version];
+  check(
+    releaseNotes && ['nl', 'en', 'de', 'fr'].every(
+      locale => typeof releaseNotes[locale] === 'string' && releaseNotes[locale].trim().length > 0
+    ),
+    `.homeychangelog.json must include non-empty nl, en, de, and fr release notes for ${manifest.version}.`
+  );
+}
 
 if (manifest) {
   check(
@@ -55,7 +90,7 @@ if (manifest) {
     'package.json: name must match the Homey app ID.'
   );
 
-  for (const locale of ['nl', 'en']) {
+  for (const locale of ['nl', 'en', 'de', 'fr']) {
     check(
       typeof manifest.name?.[locale] === 'string' && manifest.name[locale].trim().length > 0,
       `app.json: name.${locale} is required.`
@@ -65,6 +100,7 @@ if (manifest) {
       `app.json: description.${locale} must be one short sentence (maximum 120 characters).`
     );
   }
+  checkFlowTranslations(manifest.flow, 'app.json.flow');
 
   const authorEmail = manifest.author?.email;
   const supportUrls = [
@@ -187,7 +223,10 @@ const translations = readText('public/i18n.js');
 const requiredTranslations = [
   ["'Welkom bij Party Quiz!': 'Welcome to Party Quiz!'", 'welcome page'],
   ["'Beheerder aanmelden': 'Administrator sign in'", 'administrator sign-in page'],
-  ["'Doe mee aan de quiz': 'Join the quiz'", 'player join page']
+  ["'Doe mee aan de quiz': 'Join the quiz'", 'player join page'],
+  ["'Nieuw beheerderswachtwoord': 'New administrator password'", 'administrator password settings'],
+  ["'New administrator password': 'Neues Administratorkennwort'", 'German administrator password settings'],
+  ["'New administrator password': 'Nouveau mot de passe administrateur'", 'French administrator password settings']
 ];
 for (const [translation, label] of requiredTranslations) {
   check(translations.includes(translation), `public/i18n.js is missing the English ${label} translation.`);
@@ -207,6 +246,11 @@ for (const page of localizedPages) {
     `${page} must load the shared English translation script.`
   );
 }
+check(
+  /localizedTranslations\s*=\s*\{\s*de:\s*\{/s.test(translations) &&
+    /fr:\s*\{/.test(translations),
+  'public/i18n.js must provide German and French translations.'
+);
 
 if (packageJson && packageJson.dependencies?.xlsx) {
   check(
@@ -223,6 +267,12 @@ if (packageLock && packageLock.packages) {
       );
     }
   }
+  const multer = packageLock.packages['node_modules/multer'];
+  check(
+    packageJson && /^\^?2\./.test(packageJson.dependencies?.multer || '') &&
+      multer && /^2\./.test(multer.version),
+    'Multer must be installed from the maintained 2.x release line.'
+  );
 }
 
 if (failures.length > 0) {

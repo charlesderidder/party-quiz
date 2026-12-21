@@ -1,11 +1,15 @@
 {
   "title": {
     "nl": "Plaats een bericht op de Homey-tijdlijn",
-    "en": "Post a message to the Homey Timeline"
+    "en": "Post a message to the Homey Timeline",
+    "de": "Eine Nachricht in der Homey-Timeline ver?ffentlichen",
+    "fr": "Publier un message dans la chronologie Homey"
   },
   "titleFormatted": {
     "nl": "Plaats [[bericht]] op de Homey-tijdlijn",
-    "en": "Post [[bericht]] to the Homey Timeline"
+    "en": "Post [[bericht]] to the Homey Timeline",
+    "de": "[[bericht]] in der Homey-Timeline ver?ffentlichen",
+    "fr": "Publier [[bericht]] dans la chronologie Homey"
   },
   "args": [
     {
@@ -13,11 +17,15 @@
       "type": "text",
       "title": {
         "nl": "Bericht",
-        "en": "Message"
+        "en": "Message",
+        "de": "Nachricht",
+        "fr": "Message"
       },
       "placeholder": {
         "nl": "Bijvoorbeeld: de quiz begint nu!",
-        "en": "E.g. The quiz starts now!"
+        "en": "E.g. The quiz starts now!",
+        "de": "Z. B. Das Quiz beginnt jetzt!",
+        "fr": "Ex. : le quiz commence maintenant !"
       }
     }
   ]

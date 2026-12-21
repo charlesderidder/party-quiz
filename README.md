@@ -62,10 +62,18 @@ homey-party-quiz/
 │   └── admin/{index.html,admin.js}   # ⚙️ Beheer & quiz-editor
 ├── settings/index.html               # Homey App Settings-pagina
 ├── userdata/quizzes.json             # Engelse startquizzen
-├── locales/{nl,en}.json
+├── locales/{nl,en,de,fr}.json       # App- en spelfaseteksten
 ├── scripts/build-manifest.js         # .homeycompose → app.json
 └── scripts/e2e-test.js               # end-to-end integratietests
 ```
+
+## Talen
+
+De Homey-app, Flow-kaarten, instellingen, webinterfaces en servermeldingen zijn beschikbaar
+in het Nederlands, Engels, Duits en Frans. De taal van Homey heeft voorrang; als die niet
+wordt ondersteund, gebruikt de app de browsertaal en valt daarna terug op Engels.
+Het voorbeeldquizbestand wordt eveneens in de gekozen taal aangeboden. Zelf toegevoegde
+quizinhoud wordt niet automatisch vertaald.
 
 ---
 
@@ -382,3 +390,12 @@ De integratietests dekken: Socket.io-verbinding, joinen, tijdscores (1000 → 0)
 antwoorden weigeren, live antwoordteller, reveal, podium/rankdelta's, alle Flow-triggers,
 EN-condities, bonuspunten, einde quiz + `player_won`, CRUD, JSON-import,
 instellingen/QR-URL, VAPID en sessieherstel.
+
+## 11. Versiebeheer
+
+Houd de versie in `.homeycompose/app.json`, `app.json`, `package.json` en
+`package-lock.json` gelijk en voeg release notes toe aan `.homeychangelog.json`.
+Werk na een versieaanpassing `app.json` bij met `npm run build:manifest`.
+`npm run check:release` controleert de versies en de release notes voor alle vier talen.
+Gebruik voor een GitHub-release dezelfde versie als tag (bijvoorbeeld `v1.0.2`) en
+publiceer datzelfde manifest via Homey.

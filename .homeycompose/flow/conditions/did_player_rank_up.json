@@ -1,11 +1,15 @@
 {
   "title": {
     "nl": "Speler !{{is|is niet}} gestegen op de ranglijst",
-    "en": "Player !{{did|did not}} move up in rank"
+    "en": "Player !{{did|did not}} move up in rank",
+    "de": "Spieler !{{ist|ist nicht}} in der Rangliste aufgestiegen",
+    "fr": "Le joueur !{{a|n?a pas}} progress? au classement"
   },
   "titleFormatted": {
     "nl": "Speler [[player]] !{{is|is niet}} gestegen op de ranglijst",
-    "en": "Player [[player]] !{{did|did not}} move up in rank"
+    "en": "Player [[player]] !{{did|did not}} move up in rank",
+    "de": "Spieler [[player]] !{{ist|ist nicht}} in der Rangliste aufgestiegen",
+    "fr": "Le joueur [[player]] !{{a|n?a pas}} progress? au classement"
   },
   "args": [
     {
@@ -13,11 +17,15 @@
       "type": "autocomplete",
       "title": {
         "nl": "Speler",
-        "en": "Player"
+        "en": "Player",
+        "de": "Spieler",
+        "fr": "Joueur"
       },
       "placeholder": {
         "nl": "Kies speler of gebruik trigger-context",
-        "en": "Select player or use trigger context"
+        "en": "Select player or use trigger context",
+        "de": "Spieler ausw?hlen oder Trigger-Kontext verwenden",
+        "fr": "S?lectionner un joueur ou utiliser le contexte du d?clencheur"
       }
     }
   ]

@@ -1,0 +1,12 @@
+{
+  "app": {
+    "title": "Party Quiz",
+    "subtitle": "Echtzeit-Gruppenquiz für Homey Self-Hosted Server"
+  },
+  "phases": {
+    "lobby": "Warten auf Spieler in der Lobby",
+    "question": "Frage läuft",
+    "reveal": "Zwischenstand und Podium",
+    "finished": "Endstand"
+  }
+}

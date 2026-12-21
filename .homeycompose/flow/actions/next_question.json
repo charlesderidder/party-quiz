@@ -1,10 +1,14 @@
 {
   "title": {
     "nl": "Ga naar de volgende vraag",
-    "en": "Go to the next question"
+    "en": "Go to the next question",
+    "de": "Zur n?chsten Frage wechseln",
+    "fr": "Passer ? la question suivante"
   },
   "hint": {
     "nl": "Schakelt direct door naar de volgende vraag of het tussenstand-podium.",
-    "en": "Advances immediately to the next question or leaderboard podium."
+    "en": "Advances immediately to the next question or leaderboard podium.",
+    "de": "Wechselt sofort zur n?chsten Frage oder zum Zwischenstand-Podium.",
+    "fr": "Passe imm?diatement ? la question suivante ou au podium du classement."
   }
 }

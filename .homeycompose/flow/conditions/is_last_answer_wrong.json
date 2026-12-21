@@ -1,11 +1,15 @@
 {
   "title": {
     "nl": "Laatste antwoord van speler !{{was|was niet}} fout",
-    "en": "Last answer of player !{{was|was not}} wrong"
+    "en": "Last answer of player !{{was|was not}} wrong",
+    "de": "Letzte Antwort des Spielers !{{war|war nicht}} falsch",
+    "fr": "La derni?re r?ponse du joueur !{{?tait|n??tait pas}} incorrecte"
   },
   "titleFormatted": {
     "nl": "Laatste antwoord van [[player]] !{{was|was niet}} fout",
-    "en": "Last answer of [[player]] !{{was|was not}} wrong"
+    "en": "Last answer of [[player]] !{{was|was not}} wrong",
+    "de": "Letzte Antwort von [[player]] !{{war|war nicht}} falsch",
+    "fr": "La derni?re r?ponse de [[player]] !{{?tait|n??tait pas}} incorrecte"
   },
   "args": [
     {
@@ -13,11 +17,15 @@
       "type": "autocomplete",
       "title": {
         "nl": "Speler",
-        "en": "Player"
+        "en": "Player",
+        "de": "Spieler",
+        "fr": "Joueur"
       },
       "placeholder": {
         "nl": "Kies speler of gebruik trigger-context",
-        "en": "Select player or use trigger context"
+        "en": "Select player or use trigger context",
+        "de": "Spieler ausw?hlen oder Trigger-Kontext verwenden",
+        "fr": "S?lectionner un joueur ou utiliser le contexte du d?clencheur"
       }
     }
   ]

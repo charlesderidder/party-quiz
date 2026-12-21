@@ -1,41 +1,70 @@
 {
   "title": {
     "nl": "Een speler komt in de top 3",
-    "en": "A player is in the top 3"
+    "en": "A player is in the top 3",
+    "de": "Ein Spieler ist in den Top 3",
+    "fr": "Un joueur est dans le Top 3"
   },
   "hint": {
     "nl": "Activeert wanneer een speler na een ronde in de top 3 komt of blijft.",
-    "en": "Triggers when a player enters or is in the top 3 after a round."
+    "en": "Triggers when a player enters or is in the top 3 after a round.",
+    "de": "Wird ausgel?st, wenn ein Spieler nach einer Runde in die Top 3 kommt oder dort bleibt.",
+    "fr": "Se d?clenche lorsqu?un joueur entre dans le Top 3 ou s?y maintient apr?s une manche."
   },
   "tokens": [
     {
       "name": "speler_naam",
       "type": "string",
-      "title": { "nl": "Spelersnaam", "en": "Player name" },
+      "title": {
+        "nl": "Spelersnaam",
+        "en": "Player name",
+        "de": "Spielername",
+        "fr": "Nom du joueur"
+      },
       "example": "Sophie"
     },
     {
       "name": "score",
       "type": "number",
-      "title": { "nl": "Score", "en": "Score" },
+      "title": {
+        "nl": "Score",
+        "en": "Score",
+        "de": "Punktzahl",
+        "fr": "Score"
+      },
       "example": 3800
     },
     {
       "name": "positie",
       "type": "number",
-      "title": { "nl": "Positie", "en": "Position" },
+      "title": {
+        "nl": "Positie",
+        "en": "Position",
+        "de": "Platzierung",
+        "fr": "Position"
+      },
       "example": 2
     },
     {
       "name": "vorige_positie",
       "type": "number",
-      "title": { "nl": "Vorige positie", "en": "Previous position" },
+      "title": {
+        "nl": "Vorige positie",
+        "en": "Previous position",
+        "de": "Vorherige Platzierung",
+        "fr": "Position pr?c?dente"
+      },
       "example": 4
     },
     {
       "name": "quiz_naam",
       "type": "string",
-      "title": { "nl": "Quiznaam", "en": "Quiz name" },
+      "title": {
+        "nl": "Quiznaam",
+        "en": "Quiz name",
+        "de": "Quizname",
+        "fr": "Nom du quiz"
+      },
       "example": "Vrijdagmiddag Borrel Quiz"
     }
   ]

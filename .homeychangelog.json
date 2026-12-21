@@ -5,5 +5,11 @@
   },
   "1.0.1": {
     "en": "Small bugfixes and link added to Homey community"
+  },
+  "1.0.2": {
+    "en": "Added Dutch, English, German, and French translations and upgraded Multer to 2.x.",
+    "nl": "Vertalingen toegevoegd voor Nederlands, Engels, Duits en Frans; Multer bijgewerkt naar versie 2.x.",
+    "de": "Übersetzungen für Niederländisch, Englisch, Deutsch und Französisch ergänzt; Multer auf Version 2.x aktualisiert.",
+    "fr": "Ajout des traductions en néerlandais, anglais, allemand et français ; mise à jour de Multer vers la version 2.x."
   }
 }

@@ -1,11 +1,15 @@
 {
   "title": {
     "nl": "Speler !{{staat|staat niet}} op de eerste plaats",
-    "en": "Player !{{is|is not}} in 1st place"
+    "en": "Player !{{is|is not}} in 1st place",
+    "de": "Spieler !{{ist|ist nicht}} auf dem ersten Platz",
+    "fr": "Le joueur !{{est|n?est pas}} en premi?re place"
   },
   "titleFormatted": {
     "nl": "Speler [[player]] !{{staat|staat niet}} op de eerste plaats",
-    "en": "Player [[player]] !{{is|is not}} in 1st place"
+    "en": "Player [[player]] !{{is|is not}} in 1st place",
+    "de": "Spieler [[player]] !{{ist|ist nicht}} auf dem ersten Platz",
+    "fr": "Le joueur [[player]] !{{est|n?est pas}} en premi?re place"
   },
   "args": [
     {
@@ -13,11 +17,15 @@
       "type": "autocomplete",
       "title": {
         "nl": "Speler",
-        "en": "Player"
+        "en": "Player",
+        "de": "Spieler",
+        "fr": "Joueur"
       },
       "placeholder": {
         "nl": "Kies speler of gebruik trigger-context",
-        "en": "Select player or use trigger context"
+        "en": "Select player or use trigger context",
+        "de": "Spieler ausw?hlen oder Trigger-Kontext verwenden",
+        "fr": "S?lectionner un joueur ou utiliser le contexte du d?clencheur"
       }
     }
   ]

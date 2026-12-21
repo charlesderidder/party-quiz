@@ -13,6 +13,11 @@ const http = require('http');
 const os = require('os');
 const crypto = require('crypto');
 const express = require('express');
+
+function normalizeLanguage(language) {
+  const match = String(language || '').toLowerCase().match(/^(nl|en|de|fr)(?:-|$)/);
+  return match ? match[1] : null;
+}
 const multer = require('multer');
 const QRCode = require('qrcode');
 const { Server: SocketIOServer } = require('socket.io');
@@ -341,11 +346,11 @@ class PartyQuizApp extends Homey.App {
   _getAppLanguage() {
     try {
       const getLanguage = this.homey && this.homey.i18n && this.homey.i18n.getLanguage;
-      const language = typeof getLanguage === 'function' ? getLanguage.call(this.homey.i18n) : 'en';
-      return typeof language === 'string' && language.toLowerCase().startsWith('nl') ? 'nl' : 'en';
+      if (typeof getLanguage !== 'function') return null;
+      return normalizeLanguage(getLanguage.call(this.homey.i18n));
     } catch (err) {
-      this.log('[i18n] Could not detect Homey language; defaulting to English:', err.message);
-      return 'en';
+      this.log('[i18n] Could not detect Homey language:', err.message);
+      return null;
     }
   }
 
@@ -830,7 +835,16 @@ class PartyQuizApp extends Homey.App {
     this.expressApp.use('/settings', express.static(path.join(__dirname, 'settings')));
 
     this.expressApp.get('/api/i18n', (req, res) => {
-      res.json({ language: this._getAppLanguage() });
+      const requestedLanguages = req.acceptsLanguages();
+      const browserLanguage = Array.isArray(requestedLanguages)
+        ? requestedLanguages.map(normalizeLanguage).find(Boolean)
+        : null;
+      res.json({
+        language: this._getAppLanguage() ||
+          normalizeLanguage(req.query.language) ||
+          browserLanguage ||
+          'en'
+      });
     });
 
     this.expressApp.get('/api/diagnostics', (req, res) => {
@@ -1144,7 +1158,14 @@ class PartyQuizApp extends Homey.App {
     });
 
     this.expressApp.get('/api/samples/json', (req, res) => {
-      const language = String(req.query.lang || '').toLowerCase().startsWith('nl') ? 'nl' : 'en';
+      const requestedLanguages = req.acceptsLanguages();
+      const browserLanguage = Array.isArray(requestedLanguages)
+        ? requestedLanguages.map(normalizeLanguage).find(Boolean)
+        : null;
+      const language = normalizeLanguage(req.query.lang) ||
+        this._getAppLanguage() ||
+        browserLanguage ||
+        'en';
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.setHeader('Content-Disposition', `attachment; filename="party-quiz-sample-${language}.json"`);
       res.send(FileImporter.generateSampleJson(language));

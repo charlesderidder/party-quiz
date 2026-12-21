@@ -1,15 +1,21 @@
 {
   "title": {
     "nl": "Speler !{{heeft geen|heeft wel een}} antwoord gegeven",
-    "en": "Player !{{did not|did}} answer"
+    "en": "Player !{{did not|did}} answer",
+    "de": "Spieler !{{hat nicht|hat}} geantwortet",
+    "fr": "Le joueur !{{n?a pas|a}} r?pondu"
   },
   "titleFormatted": {
     "nl": "[[player]] !{{heeft geen|heeft wel een}} antwoord gegeven",
-    "en": "[[player]] !{{did not|did}} answer"
+    "en": "[[player]] !{{did not|did}} answer",
+    "de": "[[player]] !{{hat nicht|hat}} geantwortet",
+    "fr": "[[player]] !{{n?a pas|a}} r?pondu"
   },
   "hint": {
     "nl": "Controleert of de speler de huidige of laatst afgesloten vraag niet heeft beantwoord.",
-    "en": "Checks whether the player has not answered the current or most recently closed question."
+    "en": "Checks whether the player has not answered the current or most recently closed question.",
+    "de": "Pr?ft, ob der Spieler die aktuelle oder zuletzt geschlossene Frage nicht beantwortet hat.",
+    "fr": "V?rifie si le joueur n?a pas r?pondu ? la question actuelle ou ? la derni?re question cl?tur?e."
   },
   "args": [
     {
@@ -17,11 +23,15 @@
       "type": "autocomplete",
       "title": {
         "nl": "Speler",
-        "en": "Player"
+        "en": "Player",
+        "de": "Spieler",
+        "fr": "Joueur"
       },
       "placeholder": {
         "nl": "Kies speler of gebruik trigger-context",
-        "en": "Select player or use trigger context"
+        "en": "Select player or use trigger context",
+        "de": "Spieler ausw?hlen oder Trigger-Kontext verwenden",
+        "fr": "S?lectionner un joueur ou utiliser le contexte du d?clencheur"
       }
     }
   ]
